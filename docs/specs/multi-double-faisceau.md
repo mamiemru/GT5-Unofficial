@@ -1,6 +1,6 @@
 # Spec : multibloc à faisceaux
 
-- **Statut** : brouillon v0.19
+- **Statut** : brouillon v0.20
 - **Branche** : `prototype`
 - **Nom** : à définir (« le multi » dans ce document)
 
@@ -101,6 +101,7 @@ Ils agissent sur les faisceaux libres.
 ## 5. La chambre de stockage
 
 - **[Décidé]** Elle stocke un faisceau et doit être alimentée en continu pour le maintenir.
+- **[Décidé, provisoire]** Elle consomme 1 A de ZPM en continu, vide ou pleine.
 - **[Décidé]** Si elle s'éteint, tout son contenu est perdu.
 - **[Décidé]** Sa beam hatch s'ouvre par redstone. Une chambre ouverte met sa charge à disposition du multi.
 - **[Décidé]** Pour le joueur, c'est la beam hatch qui libère le faisceau. Dans le code, c'est le multi qui vient lire les
@@ -267,8 +268,13 @@ Hatch de validation **[Proposé]** :
 
 Durée et parallèles :
 
-- **[Décidé]** La durée dépend de l'énergie fournie au multi et des parallèles.
-- **[Proposé]** L'overclock suit les règles GT standard. Le temps de pause ne compte pas dans la durée.
+- **[Décidé]** Les parallèles sont **illimités** : seuls l'énergie disponible et les ingrédients les limitent. La limite
+  technique est celle d'un `int`.
+- **[Décidé]** Le calcul des parallèles, de l'overclock et de la durée utilise le code commun de GT, sans formule propre
+  à ce multi.
+- Conséquence : l'énergie sert d'abord à faire des parallèles. L'overclock, et donc une durée plus courte, n'utilise que
+  l'énergie qui reste quand les ingrédients manquent pour en faire plus.
+- **[Proposé]** Le temps de pause ne compte pas dans la durée.
 - **[Décidé]** Les parallèles n'affectent pas les faisceaux : une livraison sert pour tous les parallèles.
 - **[Proposé]** Ils multiplient les ingrédients, les sorties et les EU. Un échec fait donc perdre les ingrédients de tous
   les parallèles.
@@ -308,6 +314,14 @@ aucun import, aucun héritage, aucune connexion possible en jeu. Il a ses propre
 
 - les noms affichés passent uniquement par les fichiers de langue ;
 - les ID de MetaTileEntity et les clés NBT sont neutres, et ne changent plus une fois utilisés dans un monde.
+
+Classes GT à réutiliser :
+
+- `ProcessingLogic`, qui s'appuie sur `ParallelHelper` et `OverclockCalculator`, pour choisir la recette, consommer les
+  ingrédients et calculer parallèles, EU/t et durée ;
+- `getMaxParallelRecipes()`, qui renverra `Integer.MAX_VALUE` ;
+- `onRunningTick()`, qui prélève déjà les EU et arrête la machine s'ils manquent. La pause se greffe ici : les EU sont
+  prélevés, mais la progression n'avance pas.
 
 ## 8. Découpage du prototype [Proposé]
 
@@ -367,6 +381,5 @@ Toutes les étapes : fonctionnement sur serveur dédié, état conservé après 
 
 ## 9. Questions ouvertes
 
-1. **Réglages** : portée des faisceaux, durée de remplissage et consommation des chambres.
-2. **Progression** : UV au minimum, vu les émetteurs, mais pour fabriquer quoi ?
-3. **Parallèles** : quel est leur nombre maximal ?
+1. **Réglages** : portée des faisceaux, durée de remplissage des chambres, et leur consommation à revoir plus tard.
+2. **Progression** : UV au minimum, vu les émetteurs, mais pour fabriquer quoi ? À voir plus tard.
