@@ -1,8 +1,8 @@
-# Spec : multibloc à faisceaux
+# Spec : Radiant Confluence Forge
 
-- **Statut** : brouillon v0.20
+- **Statut** : brouillon v0.21
 - **Branche** : `prototype`
-- **Nom** : à définir (« le multi » dans ce document)
+- **Nom** : **Radiant Confluence Forge** (« le multi » dans ce document)
 
 Légende : **[Décidé]** a été demandé ou tranché. **[Proposé]** est une suggestion à valider.
 
@@ -21,6 +21,29 @@ La chaîne complète comporte trois étapes :
 
 Avant la chambre, les faisceaux voyagent à l'air libre, sans tuyau. Entre la chambre et le multi, ils passent par un câble
 dédié.
+
+### Noms en jeu
+
+**[Décidé]** Tout ce qui est visible en jeu et dans le code est en anglais. Ce document garde les termes français.
+
+| Terme de la spec | Nom anglais |
+|---|---|
+| Le multi | Radiant Confluence Forge |
+| Faisceau | Radiant Beam |
+| Valeur du faisceau | Radiance |
+| Émetteur | Radiant Emitter |
+| Miroir | Radiant Mirror |
+| Fusionneur | Radiant Combiner |
+| Diviseur | Radiant Splitter |
+| Bloqueur | Radiant Absorber |
+| Chambre de stockage | Radiant Containment Chamber |
+| Beam hatch de la chambre | Radiant Release Hatch |
+| Câble | Radiant Conduit |
+| Connecteur du multi | Radiant Intake Hatch |
+| Sensor hatch | Radiant Sensor Hatch |
+| Hatch de validation | Confluence Trigger Hatch |
+
+Affichage d'une recette dans NEI : `Radiance 60 ×4`, `Radiance 5 / 7 / 9 ×1`.
 
 ## 2. Le faisceau
 
@@ -140,8 +163,8 @@ Ils agissent sur les faisceaux libres.
 **État de la liaison, affiché par la chambre**
 
 - **[Décidé]** L'interface de la chambre indique si elle est bien reliée au multi. Sinon, elle affiche une erreur :
-  - « chamber too far » si la ligne dépasse 64 câbles ;
-  - « chamber not connected » dans tous les autres cas (câble absent ou coupé, embranchement, mauvaise couleur, câble non
+  - « Chamber too far » si la ligne dépasse 64 câbles ;
+  - « Chamber not connected » dans tous les autres cas (câble absent ou coupé, embranchement, mauvaise couleur, câble non
     coloré).
 - **[Proposé]** La chambre suit la ligne depuis sa beam hatch, avec les mêmes règles que le multi, uniquement quand son
   interface est ouverte et une fois par seconde.
@@ -310,7 +333,7 @@ Pour une demande de 1 charge de 6 et 2 charges de 5 :
 **[Décidé]** Ce système n'utilise pas la beamline existante (`gtnhlanth.common.beamline`, `MTEBeamCrafter` et associés) :
 aucun import, aucun héritage, aucune connexion possible en jeu. Il a ses propres classes, dans son propre package.
 
-**[Décidé]** Les noms sont provisoires. Pour pouvoir les changer sans casser les mondes **[Proposé]** :
+**[Décidé]** Les noms de la section 1 pourront encore changer. Pour pouvoir le faire sans casser les mondes **[Proposé]** :
 
 - les noms affichés passent uniquement par les fichiers de langue ;
 - les ID de MetaTileEntity et les clés NBT sont neutres, et ne changent plus une fois utilisés dans un monde.
@@ -351,7 +374,7 @@ Exclus : textures définitives, équilibrage, recettes de fabrication des blocs,
 - [ ] Deux lignes de couleurs différentes posées côte à côte restent indépendantes.
 - [ ] Un câble cassé puis reposé par une machine rétablit la liaison, sans perte de charge.
 - [ ] Une ligne de 64 câbles livre sa charge ; une ligne de 65 ne donne rien.
-- [ ] La chambre indique si elle est reliée, et affiche sinon « chamber too far » (plus de 64 câbles) ou « chamber not connected »
+- [ ] La chambre indique si elle est reliée, et affiche sinon « Chamber too far » (plus de 64 câbles) ou « Chamber not connected »
   (autres cas).
 - [ ] Un câble non coloré ne se connecte à rien ; un câble coloré cassé puis reposé garde sa couleur.
 - [ ] Une boucle de câbles ne bloque pas le serveur.
