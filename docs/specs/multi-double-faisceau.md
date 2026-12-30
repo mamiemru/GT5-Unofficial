@@ -1,6 +1,6 @@
 # Spec : multibloc à faisceaux
 
-- **Statut** : brouillon v0.15
+- **Statut** : brouillon v0.19
 - **Branche** : `prototype`
 - **Nom** : à définir (« le multi » dans ce document)
 
@@ -16,8 +16,8 @@ La chaîne complète comporte trois étapes :
 1. **Régler** : des émetteurs produisent des faisceaux, que le joueur ajuste avec des miroirs, fusionneurs, diviseurs et
    bloqueurs jusqu'à la bonne valeur.
 2. **Stocker** : une chambre alimentée en EU conserve un faisceau, sous forme d'une charge unique.
-3. **Livrer** : le multi annonce ses besoins par ses sensor hatches ; le joueur ouvre les bonnes chambres par redstone,
-   et le multi prend tout leur contenu en une seule fois.
+3. **Livrer** : la recette fixe les faisceaux requis, et une sensor hatch annonce celui qui est aléatoire. Le joueur ouvre
+   les bonnes chambres par redstone, et le multi prend tout leur contenu en une seule fois.
 
 Avant la chambre, les faisceaux voyagent à l'air libre, sans tuyau. Entre la chambre et le multi, ils passent par un câble
 dédié.
@@ -55,16 +55,21 @@ Serveur et client :
 ## 3. L'émetteur
 
 - **[Décidé]** Il est alimenté en EU, et son voltage seul détermine la valeur émise. Il n'y a pas de circuit.
-- **[Décidé]** La valeur est le numéro du tier, de LV (1) à UXV (13).
+- **[Décidé]** Le premier émetteur est en **UV**. Il n'en existe pas en dessous.
+- **[Décidé]** La valeur double à peu près à chaque tier, de 3 (UV) à 80 (UXV), selon le tableau ci-dessous.
 - **[Décidé]** Il utilise 1 A de son tier. Fournir plus d'ampères n'a aucun effet pour l'instant.
 - **[Proposé]** Il y a un émetteur par tier, comme pour les machines GT classiques.
 - **[Proposé]** Il consomme cet ampère en continu. Sans énergie suffisante, il n'émet rien.
 
-| LV | MV | HV | EV | IV | LuV | ZPM | UV | UHV | UEV | UIV | UMV | UXV |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+| UV | UHV | UEV | UIV | UMV | UXV |
+|---|---|---|---|---|---|
+| 3 | 7 | 13 | 24 | 45 | 80 |
 
-Les autres valeurs s'obtiennent avec les fusionneurs et les diviseurs.
+Les autres valeurs s'obtiennent avec les fusionneurs et les diviseurs. Toutes sont accessibles dès UV, puisque diviser un 3
+donne 2 et 1. Aucun émetteur n'atteint 100 seul : il faut par exemple UXV + UEV + UHV (80 + 13 + 7).
+
+**[Décidé]** Le coût en EU n'est pas un levier d'équilibrage : il est négligeable à ces tiers. L'intérêt d'un émetteur de
+haut tier est de réduire la place et la complexité du montage.
 
 ## 4. Les utilitaires
 
@@ -72,10 +77,10 @@ Ils agissent sur les faisceaux libres.
 
 | Utilitaire | Entrées | Sorties | Règle | Exemple |
 |---|---|---|---|---|
-| Miroir | 1 | 1 | Change la direction, valeur inchangée | 6 → 6 |
-| Fusionneur | 2 | 1 | Somme des entrées | 5 + 6 → 11 |
-| Diviseur | 1 | 2 | Sortie 1 : `ceil(n / 2)` ; sortie 2 : le reste | 11 → 6 et 5 |
-| Bloqueur | 1 | 0 ou 1 | Redstone ON : absorbe tout. OFF : laisse passer | 5 → rien |
+| Miroir | 1 | 1 | Change la direction, valeur inchangée | 3 → 3 |
+| Fusionneur | 2 | 1 | Somme des entrées | 3 + 24 → 27 |
+| Diviseur | 1 | 2 | Sortie 1 : `ceil(n / 2)` ; sortie 2 : le reste | 27 → 14 et 13 |
+| Bloqueur | 1 | 0 ou 1 | Redstone ON : absorbe tout. OFF : laisse passer | 13 → rien |
 
 - **[Décidé]** Le bloqueur absorbe quand il reçoit un signal redstone.
 - **[Décidé]** Le diviseur arrondit toujours sa sortie principale au supérieur.
@@ -87,9 +92,9 @@ Ils agissent sur les faisceaux libres.
   valeur sans fin.
 
 ```
-Émetteur IV (5)  ──┐
-                   ├─ Fusionneur (11) ── Diviseur ─┬─ sortie 1 : 6 ── [miroirs] ── Chambre « 6 »
-Émetteur LuV (6) ──┘                               └─ sortie 2 : 5 ── Bloqueur ─── Chambre « 5 »
+Émetteur UV (3)   ──┐
+                    ├─ Fusionneur (27) ── Diviseur ─┬─ sortie 1 : 14 ── [miroirs] ── Chambre « 14 »
+Émetteur UIV (24) ──┘                               └─ sortie 2 : 13 ── Bloqueur ─── Chambre « 13 »
                                                                   (ON : absorbé, OFF : stocké)
 ```
 
@@ -169,9 +174,12 @@ où le multi lit les chambres.
 
 **[Décidé]** Le multi lit 9 chambres au maximum par livraison. Le recâblage permet de choisir **lesquelles**.
 
-**Règle de conception des recettes [Proposé]** : toute recette doit être faisable avec 9 connecteurs câblés de façon fixe.
-Avec un faisceau variable, cela donne : `quantité A + (nombre de variations × quantité B) ≤ 9`. Le recâblage sert alors à
-enchaîner plusieurs recettes différentes sur un même multi, ou à garder des chambres de réserve.
+Neuf connecteurs câblés de façon fixe suffisent toujours pour une recette donnée, d'après les limites de 6.2 et 6.3 :
+
+- deux faisceaux fixes : 4 + 4 = 8 chambres au plus ;
+- un faisceau fixe et un aléatoire : 4 + 3 variations = 7 chambres au plus.
+
+Le recâblage sert à enchaîner plusieurs recettes différentes sur un même multi, ou à garder des chambres de réserve.
 
 ## 6. Le multibloc
 
@@ -180,7 +188,7 @@ enchaîner plusieurs recettes différentes sur un même multi, ou à garder des 
 | Élément | Quantité | Emplacement | Statut |
 |---|---|---|---|
 | Connecteur de faisceau | 1 à 9 | une face dédiée, en grille 3 × 3 | face [Décidé], taille [Proposé] |
-| Sensor hatch A et B | 1 de chaque | à définir | [Proposé] |
+| Sensor hatch | exactement 1 | à définir | [Proposé] |
 | Hatch de validation | exactement 1 | à définir | hatch [Décidé], quantité [Proposé] |
 | Input Bus / Input Hatch | au moins 1 au total | libre dans les casings | [Décidé] |
 | Output Bus / Output Hatch | au moins 1 au total | libre dans les casings | [Décidé] |
@@ -200,29 +208,40 @@ Forme générale, dimensions et casings restent à définir.
 Une recette contient :
 
 - des items et/ou des fluides en entrée, et des items et/ou des fluides en sortie ;
-- un ou deux types de faisceau, **A** et **B**, chacun avec une valeur exacte et une quantité de charges ;
+- un ou deux types de faisceau, **A** et **B**, chacun avec une valeur exacte et une quantité de charges. A est toujours
+  fixe ; B est fixe ou aléatoire (voir 6.3) ;
 - une durée et un coût en EU/t.
+
+| | Faisceau fixe | Faisceau aléatoire |
+|---|---|---|
+| Nombre par recette | 1 ou 2 | 0 ou 1 [Décidé] |
+| Valeur | 1 à 100 [Décidé] | 1 à 15 (limite du signal redstone) |
+| Quantité de charges | 1 à 4 [Décidé] | toujours 1 [Décidé] |
+
+Les valeurs élevées dépassent ce que produit un seul émetteur : le joueur doit construire une infrastructure de
+fusionneurs et de diviseurs.
 
 L'ordre et l'emplacement ne comptent pas : seul compte l'ensemble des charges reçues.
 
 Exemple : A = 1 charge de 6, B = 2 charges de 5. Comme une chambre ne contient qu'une charge et que tout est pris en une
 fois, il faut **une chambre par charge** : ici une chambre « 6 » et deux chambres « 5 », sur trois connecteurs.
 
-### 6.3 Recettes de haut niveau : faisceau variable
+### 6.3 Recettes de haut niveau : faisceau aléatoire
 
-- **[Décidé]** L'un des deux faisceaux a une valeur variable, prise dans une liste connue de 3 valeurs au maximum.
-- **[Proposé]** La valeur est tirée au hasard à chaque lancement de recette. La liste est visible dans NEI.
+- **[Décidé]** Une recette a 0 ou 1 faisceau aléatoire, toujours en une seule charge.
+- **[Décidé]** Sa valeur est prise dans une liste connue de 3 valeurs au maximum.
+- **[Proposé]** Elle est tirée à chaque lancement de recette. La liste est visible dans NEI.
 - **[Proposé]** Le tirage a lieu après la consommation des ingrédients et il est sauvegardé : on ne peut pas le relancer
   en redémarrant la machine.
 
-Exemple : A = 1 charge de 6, B = 2 charges parmi {5, 7, 9}. Le joueur prépare une chambre « 6 » et deux chambres pour
-chaque valeur de B, soit sept connecteurs, et n'ouvre que les trois bonnes chambres.
+Exemple : A = 4 charges de 60, B = 1 charge parmi {5, 7, 9}. Le joueur prépare quatre chambres « 60 » et une chambre par
+valeur de B, soit sept connecteurs, et n'ouvre que les cinq bonnes chambres.
 
 ### 6.4 Déroulement
 
 1. Les ingrédients et l'énergie sont présents : le multi fixe le nombre de parallèles, consomme les
-   ingrédients et tire la valeur variable éventuelle.
-2. **[Décidé]** Les sensor hatches annoncent les faisceaux requis.
+   ingrédients et tire la valeur aléatoire éventuelle.
+2. **[Décidé]** La sensor hatch annonce la valeur du faisceau aléatoire, s'il y en a un.
 3. **[Décidé]** La recette est lancée mais **en pause**. Le joueur ouvre ses chambres et recâble si besoin, sans limite de
    temps.
 4. **[Décidé]** Un signal redstone dans la **hatch de validation** indique que les chambres sont prêtes. Le multi
@@ -237,7 +256,8 @@ Hatch de validation **[Proposé]** :
 
 - Elle réagit au passage de OFF à ON, et seulement pendant la pause. Un signal resté allumé depuis la recette précédente
   ne déclenche rien.
-- L'interface du multi affiche qu'il attend la validation.
+- **[Décidé]** Pendant la pause, l'interface du contrôleur affiche les faisceaux requis avec leurs quantités, y compris la
+  valeur aléatoire tirée.
 
 Énergie pendant la pause :
 
@@ -253,13 +273,13 @@ Durée et parallèles :
 - **[Proposé]** Ils multiplient les ingrédients, les sorties et les EU. Un échec fait donc perdre les ingrédients de tous
   les parallèles.
 
-### 6.5 Signal des sensor hatches [Proposé]
+### 6.5 Signal de la sensor hatch
 
-- La sensor hatch A annonce le faisceau A, la sensor hatch B le faisceau B. Si la recette n'utilise pas B, elle reste
-  éteinte.
-- Chaque sensor hatch émet un signal redstone continu pendant toute la pause, et s'éteint à la lecture.
-- La force du signal indique la valeur voulue : 1, 2 ou 3 selon sa position dans la liste. Pour un faisceau fixe, c'est
-  toujours 1. Le joueur aiguille ce signal vers les bonnes chambres.
+- **[Décidé]** Elle n'annonce que le faisceau aléatoire, par la force de son signal redstone : 0 = rien, 1 à 15 sinon.
+- **[Proposé]** La force du signal **est** la valeur demandée : un signal de 7 demande un faisceau de 7.
+- **[Proposé]** Le signal dure toute la pause et s'éteint à la lecture.
+- **[Décidé]** Les faisceaux fixes ne sont pas annoncés : le joueur les connaît par NEI et par le contrôleur, et c'est à
+  lui de les fournir quand il lance la recette.
 
 ### 6.6 Écart de livraison
 
@@ -293,8 +313,8 @@ aucun import, aucun héritage, aucune connexion possible en jeu. Il a ses propre
 
 1. **Faisceaux libres** : émetteur, quatre utilitaires, rendu client.
 2. **Chambre et câble** : stockage, maintien en EU, ouverture par redstone, liaison un pour un.
-3. **Multi** : structure, sensor hatches, recettes à valeurs fixes.
-4. **Faisceau variable** : recettes à 3 variations.
+3. **Multi** : structure, hatch de validation, recettes à valeurs fixes.
+4. **Faisceau aléatoire** : sensor hatch et recettes à 3 variations.
 
 Exclus : textures définitives, équilibrage, recettes de fabrication des blocs, quêtes.
 
@@ -302,9 +322,9 @@ Exclus : textures définitives, équilibrage, recettes de fabrication des blocs,
 
 Étape 1
 
-- [ ] Un émetteur LV émet 1, un IV émet 5, un UXV émet 13 ; sans énergie, ils n'émettent rien.
+- [ ] Un émetteur UV émet 3 et un UXV émet 80 ; sans énergie, ils n'émettent rien.
 - [ ] Fournir plus de 1 A ne change pas la valeur émise.
-- [ ] 5 et 6 fusionnés donnent 11, puis 6 et 5 après division.
+- [ ] 3 et 24 fusionnés donnent 27, puis 14 et 13 après division.
 - [ ] Le bloqueur absorbe avec un signal redstone et laisse passer sans.
 - [ ] Le trait affiché correspond au trajet réel, et un bloc opaque le coupe.
 - [ ] Une boucle ne bloque pas le serveur et ne fait pas croître la valeur.
@@ -331,6 +351,7 @@ Exclus : textures définitives, équilibrage, recettes de fabrication des blocs,
 - [ ] Une coupure d'énergie pendant la pause fait échouer la recette, ingrédients perdus, sans vider les chambres.
 - [ ] Le nombre de parallèles ne change pas les charges demandées.
 - [ ] Un signal de validation resté allumé ne déclenche pas la recette suivante.
+- [ ] Le contrôleur affiche les faisceaux requis et leurs quantités pendant la pause.
 - [ ] Une charge en trop, en moins ou de mauvaise valeur fait tout perdre, ingrédients compris.
 - [ ] Une chambre fermée n'est jamais vidée par le multi.
 - [ ] La même recette fonctionne quel que soit le connecteur utilisé par chaque chambre.
@@ -339,16 +360,13 @@ Exclus : textures définitives, équilibrage, recettes de fabrication des blocs,
 
 Étape 4
 
-- [ ] La force du signal correspond à la variation tirée.
+- [ ] La force du signal est égale à la valeur tirée, et vaut 0 sans faisceau aléatoire.
 - [ ] Le tirage est conservé après un rechargement du monde.
 
 Toutes les étapes : fonctionnement sur serveur dédié, état conservé après un rechargement.
 
 ## 9. Questions ouvertes
 
-1. **Signal** : la force redstone 1 / 2 / 3 convient-elle pour indiquer la variation ?
-2. **Réglages** : portée des faisceaux, durée de remplissage et consommation des chambres.
-3. **Progression** : quel tier, et pour fabriquer quoi ?
-4. **Parallèles** : quel est leur nombre maximal ?
-5. **Équilibrage de la fusion** : 13 émetteurs LV fusionnés valent un émetteur UXV, pour bien moins d'EU. **[Décidé]** Laissé
-   tel quel pour le prototype, à revoir ensuite (par exemple une limite de valeur selon le tier du fusionneur).
+1. **Réglages** : portée des faisceaux, durée de remplissage et consommation des chambres.
+2. **Progression** : UV au minimum, vu les émetteurs, mais pour fabriquer quoi ?
+3. **Parallèles** : quel est leur nombre maximal ?
