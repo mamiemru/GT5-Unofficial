@@ -304,6 +304,7 @@ import gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineSCStea
 import gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineSteam;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputBusME;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
+import gregtech.common.tileentities.machines.radiant.MTERadiantEmitter;
 import gregtech.common.tileentities.machines.steam.MTESteamAlloySmelterBronze;
 import gregtech.common.tileentities.machines.steam.MTESteamAlloySmelterSteel;
 import gregtech.common.tileentities.machines.steam.MTESteamCompressorBronze;
@@ -2044,6 +2045,45 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
         ItemList.MagLevPython_EV.set(
             new MTEMagLevPylon(MAGLEV_PYLON_EV.ID, "basicmachine.maglev.tier.04", "Advanced MagLev Pylon III", 4)
                 .getStackForm(1L));
+    }
+
+    private static void registerRadiantEmitter() {
+        ItemList.Radiant_Emitter_UV.set(
+            new MTERadiantEmitter(
+                RADIANT_EMITTER_UV.ID,
+                "radiant.emitter.tier.08",
+                "Radiant Emitter (UV)",
+                VoltageIndex.UV).getStackForm(1L));
+        ItemList.Radiant_Emitter_UHV.set(
+            new MTERadiantEmitter(
+                RADIANT_EMITTER_UHV.ID,
+                "radiant.emitter.tier.09",
+                "Radiant Emitter (UHV)",
+                VoltageIndex.UHV).getStackForm(1L));
+        ItemList.Radiant_Emitter_UEV.set(
+            new MTERadiantEmitter(
+                RADIANT_EMITTER_UEV.ID,
+                "radiant.emitter.tier.10",
+                "Radiant Emitter (UEV)",
+                VoltageIndex.UEV).getStackForm(1L));
+        ItemList.Radiant_Emitter_UIV.set(
+            new MTERadiantEmitter(
+                RADIANT_EMITTER_UIV.ID,
+                "radiant.emitter.tier.11",
+                "Radiant Emitter (UIV)",
+                VoltageIndex.UIV).getStackForm(1L));
+        ItemList.Radiant_Emitter_UMV.set(
+            new MTERadiantEmitter(
+                RADIANT_EMITTER_UMV.ID,
+                "radiant.emitter.tier.12",
+                "Radiant Emitter (UMV)",
+                VoltageIndex.UMV).getStackForm(1L));
+        ItemList.Radiant_Emitter_UXV.set(
+            new MTERadiantEmitter(
+                RADIANT_EMITTER_UXV.ID,
+                "radiant.emitter.tier.13",
+                "Radiant Emitter (UXV)",
+                VoltageIndex.UXV).getStackForm(1L));
     }
 
     private void registerWorldAccelerator() {
@@ -10171,6 +10211,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
         registerTeleporter();
         registerMonsterRepellator();
         registerMagLevPylon();
+        registerRadiantEmitter();
         registerAdvancedSeismicProspector();
         registerMicrowaveEnergyTransmitter();
         registerChestBuffer();

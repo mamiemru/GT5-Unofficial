@@ -2820,6 +2820,13 @@ public enum ItemList implements IItemContainer {
     BeamSplitter,
     BeamStabilizer,
 
+    Radiant_Emitter_UV,
+    Radiant_Emitter_UHV,
+    Radiant_Emitter_UEV,
+    Radiant_Emitter_UIV,
+    Radiant_Emitter_UMV,
+    Radiant_Emitter_UXV,
+
     StableBaryonContainmentUnit,
     StableLeptonContainmentUnit,
     StableMesonContainmentUnit,
