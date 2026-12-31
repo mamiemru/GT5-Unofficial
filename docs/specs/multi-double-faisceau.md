@@ -1,6 +1,6 @@
 # Spec : Radiant Confluence Forge
 
-- **Statut** : brouillon v0.22
+- **Statut** : brouillon v0.23
 - **Branche** : `prototype`
 - **Nom** : **Radiant Confluence Forge** (« le multi » dans ce document)
 
@@ -134,7 +134,11 @@ Ils agissent sur les faisceaux libres.
 - **[Décidé]** Sa beam hatch s'ouvre par redstone. Une chambre ouverte met sa charge à disposition du multi.
 - **[Décidé]** Pour le joueur, c'est la beam hatch qui libère le faisceau. Dans le code, c'est le multi qui vient lire les
   chambres ouvertes et vider leur charge ; le faisceau visible est un effet de rendu.
-- **[Décidé]** C'est un petit multibloc de 5*5*7: une entrée de faisceau, une beam hatch de sortie, une energy hatch.tu
+- **[Décidé]** C'est un petit multibloc de 5*5*7: une entrée de faisceau, une beam hatch de sortie, une energy hatch.
+- **[Décidé]** Le contrôleur est au centre en bas de la face avant. L'entrée de faisceau et la beam hatch de sortie sont
+  obligatoirement au centre d'une face.
+- **[Proposé]** Ces deux places sont le centre de la face avant et celui de la face arrière, une hatch sur chacune, dans
+  l'ordre voulu par le joueur. L'energy hatch remplace n'importe quel autre casing.
 - **[Décidé]** Une chambre stocke **une seule charge**, donc une seule valeur. Elle est soit vide, soit pleine.
 - **[Proposé]** Une chambre vide se remplit après 5 secondes de faisceau stable. Si la valeur change pendant ce temps, le
   remplissage recommence.

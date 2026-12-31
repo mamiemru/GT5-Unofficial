@@ -39,19 +39,16 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
  * handling.
  */
 @IMetaTileEntity.SkipGenerateDescription
-public abstract class MTERadiantBase extends MTETieredMachineBlock implements IMTERenderer {
+public abstract class MTERadiantBase extends MTETieredMachineBlock implements IMTERenderer, IRadiantReceiver {
 
     private static final int SIDES = ForgeDirection.VALID_DIRECTIONS.length;
     /** How often the paths are checked for new or removed obstacles, in ticks. */
     private static final int TRACE_INTERVAL = 20;
-    /** Age in ticks at which an input is considered gone. Leaves room for machines ticking in any order. */
-    private static final int INPUT_TIMEOUT = 2;
     /** How long a machine stays off after being hit by its own beam, in ticks. */
     private static final int LOOP_COOLDOWN = 100;
 
     // Indexed by side. Inputs only exist on the server, outputs are synced through the description packet.
-    private final RadiantSignal[] inputs = new RadiantSignal[SIDES];
-    private final long[] inputTimes = new long[SIDES];
+    private final RadiantInput[] inputs = new RadiantInput[SIDES];
     private final int[] outputRadiance = new int[SIDES];
     private final int[] outputLength = new int[SIDES];
     private int loopCooldown;
@@ -133,30 +130,32 @@ public abstract class MTERadiantBase extends MTETieredMachineBlock implements IM
         if (!world.blockExists(x, y, z)) return;
         final TileEntity tile = world.getTileEntity(x, y, z);
         if (tile instanceof IGregTechTileEntity gtTile
-            && gtTile.getMetaTileEntity() instanceof MTERadiantBase receiver) {
-            receiver.receive(side.getOpposite(), signal, world.getTotalWorldTime());
+            && gtTile.getMetaTileEntity() instanceof IRadiantReceiver receiver) {
+            receiver.receiveRadiantBeam(side.getOpposite(), signal, world.getTotalWorldTime());
         }
     }
 
-    private void receive(ForgeDirection side, RadiantSignal signal, long time) {
-        inputs[side.ordinal()] = signal;
-        inputTimes[side.ordinal()] = time;
+    @Override
+    public void receiveRadiantBeam(ForgeDirection side, RadiantSignal signal, long time) {
+        final int i = side.ordinal();
+        if (inputs[i] == null) inputs[i] = new RadiantInput();
+        inputs[i].set(signal, time);
     }
 
     /** @return the beam currently hitting the given side, or null */
     protected final RadiantSignal getInput(ForgeDirection side) {
-        final int i = side.ordinal();
-        if (inputs[i] == null) return null;
-        final long age = getBaseMetaTileEntity().getWorld()
-            .getTotalWorldTime() - inputTimes[i];
-        // the age is negative if the world time was set back
-        if (age < 0 || age > INPUT_TIMEOUT) inputs[i] = null;
-        if (inputs[i] != null && inputs[i].passedThrough(getPackedPosition())) {
+        final RadiantInput input = inputs[side.ordinal()];
+        if (input == null) return null;
+        final RadiantSignal signal = input.get(
+            getBaseMetaTileEntity().getWorld()
+                .getTotalWorldTime());
+        if (signal != null && signal.passedThrough(getPackedPosition())) {
             // Stay off for a while instead of only dropping the beam: machines feeding each other would flicker
             loopCooldown = LOOP_COOLDOWN;
-            inputs[i] = null;
+            input.clear();
+            return null;
         }
-        return inputs[i];
+        return signal;
     }
 
     protected final long getPackedPosition() {

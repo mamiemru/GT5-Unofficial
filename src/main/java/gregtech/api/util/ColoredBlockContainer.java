@@ -31,6 +31,7 @@ import codechicken.lib.raytracer.RayTracer;
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.Mods;
 import gregtech.api.interfaces.tileentity.IColoredTileEntity;
+import gregtech.common.blocks.BlockRadiantConduit;
 
 /**
  * Used to provide a consistent interface for dealing with colors of blocks for the various spray can items.
@@ -103,6 +104,8 @@ public abstract class ColoredBlockContainer {
         if (block != Blocks.air) {
             if (VanillaBlockContainer.ALLOWED_VANILLA_BLOCKS.contains(block) || block instanceof BlockColored) {
                 return new VanillaBlockContainer(block, world, x, y, z, side);
+            } else if (block instanceof BlockRadiantConduit) {
+                return new RadiantConduitContainer(world, x, y, z);
             } else if (block instanceof final BlockCableBus bus) {
                 return new AE2BlockCableBusContainer(bus, world, x, y, z, side, player);
             } else {
@@ -205,6 +208,41 @@ public abstract class ColoredBlockContainer {
             }
 
             return false;
+        }
+    }
+
+    /**
+     * Radiant Conduits have no tile entity, coloring them replaces the block.
+     */
+    private static class RadiantConduitContainer extends ColoredBlockContainer {
+
+        private final World world;
+        private final int x;
+        private final int y;
+        private final int z;
+
+        private RadiantConduitContainer(World world, int x, int y, int z) {
+            this.world = world;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+        }
+
+        @Override
+        public Optional<Integer> getColor() {
+            return world.getBlock(x, y, z) instanceof BlockRadiantConduit conduit && conduit.isColored()
+                ? Optional.of(world.getBlockMetadata(x, y, z))
+                : Optional.empty();
+        }
+
+        @Override
+        public boolean setColor(int newColor) {
+            return BlockRadiantConduit.setColor(world, x, y, z, newColor);
+        }
+
+        @Override
+        public boolean removeColor() {
+            return BlockRadiantConduit.removeColor(world, x, y, z);
         }
     }
 

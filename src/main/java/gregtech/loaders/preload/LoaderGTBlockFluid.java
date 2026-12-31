@@ -82,6 +82,7 @@ import gregtech.common.blocks.BlockMachines;
 import gregtech.common.blocks.BlockMetal;
 import gregtech.common.blocks.BlockOresLegacy;
 import gregtech.common.blocks.BlockPad;
+import gregtech.common.blocks.BlockRadiantConduit;
 import gregtech.common.blocks.BlockReinforced;
 import gregtech.common.blocks.BlockRenderer;
 import gregtech.common.blocks.BlockSheetMetal;
@@ -759,6 +760,9 @@ public class LoaderGTBlockFluid implements Runnable {
         GregTechAPI.sBlockFrames = new BlockFrameBox();
         GregTechAPI.sBlockGlass1 = new BlockGlass1();
         GregTechAPI.sBlockTintedGlass = new BlockTintedIndustrialGlass();
+        GregTechAPI.sBlockRadiantConduit = new BlockRadiantConduit("gt.radiant_conduit", false);
+        GregTechAPI.sBlockRadiantConduitColored = new BlockRadiantConduit("gt.radiant_conduit_colored", true);
+        ItemList.Radiant_Conduit.set(new ItemStack(GregTechAPI.sBlockRadiantConduit));
         GregTechAPI.sLaserRender = new BlockLaser();
         GT_FML_LOGGER.debug("GTMod: Adding Renderer Blocks.");
         GregTechAPI.sWormholeRender = new BlockRenderer<>("wormholerenderer", RenderingTileEntityWormhole::new);

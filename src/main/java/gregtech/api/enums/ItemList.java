@@ -2830,6 +2830,11 @@ public enum ItemList implements IItemContainer {
     Radiant_Absorber,
     Radiant_Combiner,
     Radiant_Splitter,
+    Radiant_Containment_Chamber,
+    Hatch_Radiant_Receptor,
+    Hatch_Radiant_Release,
+    Hatch_Radiant_Intake,
+    Radiant_Conduit,
 
     StableBaryonContainmentUnit,
     StableLeptonContainmentUnit,

@@ -304,8 +304,12 @@ import gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineSCStea
 import gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineSteam;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputBusME;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
+import gregtech.common.tileentities.machines.radiant.MTEHatchRadiantIntake;
+import gregtech.common.tileentities.machines.radiant.MTEHatchRadiantReceptor;
+import gregtech.common.tileentities.machines.radiant.MTEHatchRadiantRelease;
 import gregtech.common.tileentities.machines.radiant.MTERadiantAbsorber;
 import gregtech.common.tileentities.machines.radiant.MTERadiantCombiner;
+import gregtech.common.tileentities.machines.radiant.MTERadiantContainmentChamber;
 import gregtech.common.tileentities.machines.radiant.MTERadiantEmitter;
 import gregtech.common.tileentities.machines.radiant.MTERadiantMirror;
 import gregtech.common.tileentities.machines.radiant.MTERadiantSplitter;
@@ -2097,6 +2101,29 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
         ItemList.Radiant_Splitter.set(
             new MTERadiantSplitter(RADIANT_SPLITTER.ID, "radiant.splitter", "Radiant Splitter", VoltageIndex.UV)
                 .getStackForm(1L));
+        ItemList.Radiant_Containment_Chamber.set(
+            new MTERadiantContainmentChamber(
+                RADIANT_CONTAINMENT_CHAMBER.ID,
+                "radiant.chamber",
+                "Radiant Containment Chamber").getStackForm(1L));
+        ItemList.Hatch_Radiant_Receptor.set(
+            new MTEHatchRadiantReceptor(
+                HATCH_RADIANT_RECEPTOR.ID,
+                "radiant.hatch.receptor",
+                "Radiant Receptor Hatch",
+                VoltageIndex.UV).getStackForm(1L));
+        ItemList.Hatch_Radiant_Release.set(
+            new MTEHatchRadiantRelease(
+                HATCH_RADIANT_RELEASE.ID,
+                "radiant.hatch.release",
+                "Radiant Release Hatch",
+                VoltageIndex.UV).getStackForm(1L));
+        ItemList.Hatch_Radiant_Intake.set(
+            new MTEHatchRadiantIntake(
+                HATCH_RADIANT_INTAKE.ID,
+                "radiant.hatch.intake",
+                "Radiant Intake Hatch",
+                VoltageIndex.UV).getStackForm(1L));
         ItemList.Radiant_Absorber.set(
             new MTERadiantAbsorber(RADIANT_ABSORBER.ID, "radiant.absorber", "Radiant Absorber", VoltageIndex.UV)
                 .getStackForm(1L));
