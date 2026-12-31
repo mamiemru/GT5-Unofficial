@@ -1,5 +1,6 @@
 package gregtech.common.tileentities.machines.radiant;
 
+import java.util.function.Function;
 import java.util.function.IntPredicate;
 
 import net.minecraft.tileentity.TileEntity;
@@ -55,6 +56,59 @@ public final class RadiantBeam {
                 x + direction.offsetX * distance,
                 y + direction.offsetY * distance,
                 z + direction.offsetZ * distance));
+    }
+
+    /**
+     * @param inputs gives the beam hitting a side, or null
+     * @param front  side the mirror sends beams to
+     * @return the only beam coming in at a right angle to the front, or null if there is none or more than one
+     */
+    static RadiantSignal reflect(Function<ForgeDirection, RadiantSignal> inputs, ForgeDirection front) {
+        RadiantSignal result = null;
+        for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
+            if (side == front || side == front.getOpposite()) continue;
+            final RadiantSignal input = inputs.apply(side);
+            if (input == null) continue;
+            if (result != null) return null;
+            result = input;
+        }
+        return result;
+    }
+
+    /**
+     * @param inputs gives the beam hitting a side, or null
+     * @param front  side the combiner emits from, never used as input
+     * @return the sum of the incoming beams, or null if there is none or more than two
+     */
+    static RadiantSignal combine(Function<ForgeDirection, RadiantSignal> inputs, ForgeDirection front) {
+        RadiantSignal result = null;
+        int count = 0;
+        for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
+            if (side == front) continue;
+            final RadiantSignal input = inputs.apply(side);
+            if (input == null) continue;
+            if (++count > 2) return null;
+            result = result == null ? input : result.combine(input);
+        }
+        return result;
+    }
+
+    /** @return the radiance leaving the main output of a splitter, rounded up */
+    static int getMainHalf(int radiance) {
+        return radiance / 2 + radiance % 2;
+    }
+
+    /** @return the configured side if it is at a right angle to the front, otherwise a default one */
+    static ForgeDirection getSecondarySide(ForgeDirection front, ForgeDirection configured) {
+        if (configured != ForgeDirection.UNKNOWN && configured != front && configured != front.getOpposite()) {
+            return configured;
+        }
+        return front.offsetY != 0 ? ForgeDirection.NORTH : front.getRotation(ForgeDirection.UP);
+    }
+
+    /** @return the next side, going around the front */
+    static ForgeDirection getNextSecondarySide(ForgeDirection front, ForgeDirection current) {
+        return current.getRotation(front);
     }
 
     private static boolean isObstacle(World world, int x, int y, int z) {

@@ -304,7 +304,11 @@ import gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineSCStea
 import gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineSteam;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputBusME;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
+import gregtech.common.tileentities.machines.radiant.MTERadiantAbsorber;
+import gregtech.common.tileentities.machines.radiant.MTERadiantCombiner;
 import gregtech.common.tileentities.machines.radiant.MTERadiantEmitter;
+import gregtech.common.tileentities.machines.radiant.MTERadiantMirror;
+import gregtech.common.tileentities.machines.radiant.MTERadiantSplitter;
 import gregtech.common.tileentities.machines.steam.MTESteamAlloySmelterBronze;
 import gregtech.common.tileentities.machines.steam.MTESteamAlloySmelterSteel;
 import gregtech.common.tileentities.machines.steam.MTESteamCompressorBronze;
@@ -2047,7 +2051,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private static void registerRadiantEmitter() {
+    private static void registerRadiantMachines() {
         ItemList.Radiant_Emitter_UV.set(
             new MTERadiantEmitter(
                 RADIANT_EMITTER_UV.ID,
@@ -2084,6 +2088,18 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 "radiant.emitter.tier.13",
                 "Radiant Emitter (UXV)",
                 VoltageIndex.UXV).getStackForm(1L));
+        ItemList.Radiant_Mirror.set(
+            new MTERadiantMirror(RADIANT_MIRROR.ID, "radiant.mirror", "Radiant Mirror", VoltageIndex.UV)
+                .getStackForm(1L));
+        ItemList.Radiant_Combiner.set(
+            new MTERadiantCombiner(RADIANT_COMBINER.ID, "radiant.combiner", "Radiant Combiner", VoltageIndex.UV)
+                .getStackForm(1L));
+        ItemList.Radiant_Splitter.set(
+            new MTERadiantSplitter(RADIANT_SPLITTER.ID, "radiant.splitter", "Radiant Splitter", VoltageIndex.UV)
+                .getStackForm(1L));
+        ItemList.Radiant_Absorber.set(
+            new MTERadiantAbsorber(RADIANT_ABSORBER.ID, "radiant.absorber", "Radiant Absorber", VoltageIndex.UV)
+                .getStackForm(1L));
     }
 
     private void registerWorldAccelerator() {
@@ -10211,7 +10227,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
         registerTeleporter();
         registerMonsterRepellator();
         registerMagLevPylon();
-        registerRadiantEmitter();
+        registerRadiantMachines();
         registerAdvancedSeismicProspector();
         registerMicrowaveEnergyTransmitter();
         registerChestBuffer();

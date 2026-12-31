@@ -1,10 +1,11 @@
 # Spec : Radiant Confluence Forge
 
-- **Statut** : brouillon v0.21
+- **Statut** : brouillon v0.22
 - **Branche** : `prototype`
 - **Nom** : **Radiant Confluence Forge** (« le multi » dans ce document)
 
 Légende : **[Décidé]** a été demandé ou tranché. **[Proposé]** est une suggestion à valider.
+**[Codé]** est déjà dans le prototype.
 
 ## 1. Résumé
 
@@ -107,12 +108,16 @@ Ils agissent sur les faisceaux libres.
 
 - **[Décidé]** Le bloqueur absorbe quand il reçoit un signal redstone.
 - **[Décidé]** Le diviseur arrondit toujours sa sortie principale au supérieur.
-- **[Proposé]** Le miroir dévie de 90° et s'oriente à la clé.
-- **[Proposé]** Fusionneur avec une seule entrée active : il laisse passer cette valeur.
-- **[Proposé]** Diviseur recevant 1 : la sortie 1 émet 1, la sortie 2 n'émet rien.
-- **[Proposé]** Ce sont des blocs simples, sans consommation d'EU.
-- **[Proposé]** Une boucle est détectée et n'émet rien, sinon un fusionneur réalimenté par lui-même ferait croître la
-  valeur sans fin.
+- **[Codé]** Miroir : un faisceau reçu sur l'une des 4 faces latérales sort par l'avant, orienté à la clé. Avec plusieurs
+  faisceaux à la fois, il n'émet rien.
+- **[Codé]** Fusionneur : entrées sur toutes les faces sauf l'avant, sortie par l'avant. Une seule entrée active passe
+  telle quelle ; à partir de trois, il n'émet rien.
+- **[Codé]** Diviseur : entrée par l'arrière, sortie 1 par l'avant, sortie 2 par une face latérale marquée, choisie au
+  tournevis. S'il reçoit 1, la sortie 2 n'émet rien.
+- **[Codé]** Bloqueur : entrée par l'arrière, sortie par l'avant.
+- **[Codé]** Ce sont des blocs simples, sans consommation d'EU.
+- **[Codé]** Une machine touchée par un faisceau auquel elle a déjà contribué est dans une boucle : elle s'éteint
+  5 secondes, puis réessaie.
 
 ```
 Émetteur UV (3)   ──┐

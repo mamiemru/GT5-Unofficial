@@ -2826,6 +2826,10 @@ public enum ItemList implements IItemContainer {
     Radiant_Emitter_UIV,
     Radiant_Emitter_UMV,
     Radiant_Emitter_UXV,
+    Radiant_Mirror,
+    Radiant_Absorber,
+    Radiant_Combiner,
+    Radiant_Splitter,
 
     StableBaryonContainmentUnit,
     StableLeptonContainmentUnit,

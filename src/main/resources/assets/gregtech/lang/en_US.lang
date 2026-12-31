@@ -3497,6 +3497,14 @@ gt.blockmachines.radiant.emitter.tier.11.name=Radiant Emitter (UIV)
 gt.blockmachines.radiant.emitter.tier.12.name=Radiant Emitter (UMV)
 gt.blockmachines.radiant.emitter.tier.13.name=Radiant Emitter (UXV)
 gt.blockmachines.radiant.emitter.tooltip=Emits a Radiant Beam of §b%s§7 Radiance from its front\nUses §e%s§7 EU/t, extra amperage has no effect\nRange: §f%s§7 blocks, stopped by opaque blocks and machines
+gt.blockmachines.radiant.combiner.name=Radiant Combiner
+gt.blockmachines.radiant.combiner.tooltip=Adds two Radiant Beams together\nBeams can hit any side but the front, the sum leaves through the front\nEmits nothing if hit by more than two beams
+gt.blockmachines.radiant.splitter.name=Radiant Splitter
+gt.blockmachines.radiant.splitter.tooltip=Splits a Radiant Beam hitting its back in two\nThe front emits half of it, rounded up\nThe marked side emits the rest, use a screwdriver to change it
+gt.blockmachines.radiant.mirror.name=Radiant Mirror
+gt.blockmachines.radiant.mirror.tooltip=Turns a Radiant Beam by 90°\nA beam hitting any side next to the front leaves through the front\nEmits nothing if hit by several beams at once
+gt.blockmachines.radiant.absorber.name=Radiant Absorber
+gt.blockmachines.radiant.absorber.tooltip=Lets a Radiant Beam through from back to front\nVoids the beam while receiving a redstone signal
 
 gt.blockmachines.multimachine.beamcrafting.beammirror.machinetype=Beam Mirror
 gt.blockmachines.multimachine.beamcrafting.beammirror.tooltip1=Takes in particle beams and sends them back out
@@ -6184,6 +6192,10 @@ GT5U.waila.mvf.speedboost=Current Speed Modifier: §a%s
 GT5U.waila.mvf.cryotheum=Current Cryotheum Drain: §3%s§r/s
 GT5U.waila.mvf.subspace=Current Subspace Cooling: §d%s§r/s of §a%s
 GT5U.waila.radiant.radiance=Radiance: §b%s
+GT5U.waila.radiant.radiance_side=Radiance (%s): §b%s
+GT5U.waila.radiant.loop=§cBeam loop detected
+GT5U.waila.radiant.usage=Usage: §e%s§r EU/t
+GT5U.waila.radiant.stored=Stored: §a%s§r / §e%s§r EU
 
 achievement.gettingstartedwithgt=Getting Started with GT
 achievement.gettingstartedwithgt.desc=Craft a wooden pickaxe
