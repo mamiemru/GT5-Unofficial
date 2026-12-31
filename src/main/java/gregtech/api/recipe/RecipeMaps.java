@@ -117,6 +117,7 @@ import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTRecipeMapUtil.GTRecipeTemplate;
 import gregtech.api.util.GTUtility;
 import gregtech.common.tileentities.machines.multi.purification.PurifiedWaterHelpers;
+import gregtech.common.tileentities.machines.radiant.RadiantDemand;
 import gregtech.loaders.postload.recipes.beamcrafter.BeamCrafterFrontend;
 import gregtech.loaders.postload.recipes.beamcrafter.BeamCrafterMetadata;
 import gregtech.loaders.postload.recipes.beamcrafter.LargeHadronColliderFrontend;
@@ -1811,6 +1812,27 @@ public final class RecipeMaps {
         .maxIO(4, 2, 2, 2)
         .progressBar(GTUITextures.PROGRESSBAR_BEAMCRAFTER)
         .progressBarSize(50, 30)
+        .build();
+
+    /** Charges the Radiant Confluence Forge has to be given to run the recipe. */
+    public static final RecipeMetadataKey<RadiantDemand> RADIANT_DEMAND = SimpleRecipeMetadataKey
+        .create(RadiantDemand.class, "radiant_demand");
+
+    public static final RecipeMap<RecipeMapBackend> radiantConfluenceRecipes = RecipeMapBuilder
+        .of("gt.recipe.radiantconfluence", RecipeMapBackend::new)
+        .maxIO(4, 4, 4, 4)
+        .minInputs(0, 0)
+        .progressBar(GTUITextures.PROGRESSBAR_ARROW)
+        .neiSpecialInfoFormatter(recipeInfo -> {
+            final RadiantDemand demand = recipeInfo.recipe.getMetadata(RADIANT_DEMAND);
+            if (demand == null) return Collections.emptyList();
+            final List<String> lines = new ArrayList<>();
+            demand.getAmounts()
+                .forEach(
+                    (radiance, amount) -> lines
+                        .add(StatCollector.translateToLocalFormatted("GT5U.nei.radiance", radiance, amount)));
+            return lines;
+        })
         .build();
 
     public static final RecipeMap<RecipeMapBackend> cauldronRecipe = RecipeMapBuilder

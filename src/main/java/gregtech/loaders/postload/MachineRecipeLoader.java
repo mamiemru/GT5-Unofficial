@@ -49,6 +49,7 @@ import gregtech.loaders.postload.recipes.PlasmaForgeRecipes;
 import gregtech.loaders.postload.recipes.PrinterRecipes;
 import gregtech.loaders.postload.recipes.Pulverizer;
 import gregtech.loaders.postload.recipes.PyrolyseRecipes;
+import gregtech.loaders.postload.recipes.RadiantConfluenceRecipes;
 import gregtech.loaders.postload.recipes.RecipeRemover;
 import gregtech.loaders.postload.recipes.SifterRecipes;
 import gregtech.loaders.postload.recipes.SmelterRecipes;
@@ -72,6 +73,7 @@ public class MachineRecipeLoader implements Runnable {
         new AssemblyLineRecipes().run();
         new AutoclaveRecipes().run();
         new BeamCrafterRecipes().run();
+        new RadiantConfluenceRecipes().run();
         new BenderRecipes().run();
         new BlastFurnaceRecipes().run();
         new BreweryRecipes().run();

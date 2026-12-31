@@ -199,6 +199,10 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
         if (releases.size() != 1) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.need_exactly_one_radiant_release"));
         }
+        if (errors.isEmpty()) {
+            releases.get(0)
+                .setChamber(this);
+        }
     }
 
     @Override
@@ -270,7 +274,8 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
     @Override
     public void onPostTick(IGregTechTileEntity baseMetaTileEntity, long tick) {
         // Pause instead of failing the structure check, which would void the charge
-        if (baseMetaTileEntity.isServerSide() && !isFullyLoaded(baseMetaTileEntity)) return;
+        if (baseMetaTileEntity.isServerSide() && !RadiantStructures.isFullyLoaded(baseMetaTileEntity, RADIUS, DEPTH))
+            return;
         super.onPostTick(baseMetaTileEntity, tick);
         // Nothing runs until the first structure check after loading, which must not count as being turned off
         if (!baseMetaTileEntity.isServerSide() || mStartUpCheck >= 0) return;
@@ -281,23 +286,6 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
         } else {
             charge.clear();
         }
-    }
-
-    private static boolean isFullyLoaded(IGregTechTileEntity base) {
-        final ForgeDirection back = base.getBackFacing();
-        final int x = base.getXCoord() + back.offsetX * (DEPTH - 1);
-        final int z = base.getZCoord() + back.offsetZ * (DEPTH - 1);
-        final int marginX = back.offsetX == 0 ? RADIUS : 0;
-        final int marginZ = back.offsetZ == 0 ? RADIUS : 0;
-        final int y = base.getYCoord();
-        return base.getWorld()
-            .checkChunksExist(
-                Math.min(base.getXCoord(), x) - marginX,
-                y,
-                Math.min(base.getZCoord(), z) - marginZ,
-                Math.max(base.getXCoord(), x) + marginX,
-                y,
-                Math.max(base.getZCoord(), z) + marginZ);
     }
 
     @Override
@@ -311,8 +299,29 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
         return charge.getRadiance();
     }
 
+    /** @return whether the forge can take the charge */
+    public boolean isOpen() {
+        return mMachine && !releases.isEmpty()
+            && releases.get(0)
+                .isOpen();
+    }
+
     public int getFillPercentage() {
         return charge.getFillPercentage();
+    }
+
+    boolean isReleasedBy(MTEHatchRadiantRelease release) {
+        return isValid() && mMachine && releases.contains(release);
+    }
+
+    /** @return radiance of the charge that was stored, 0 if there was none */
+    int takeCharge() {
+        final int radiance = charge.getRadiance();
+        if (radiance > 0) {
+            charge.clear();
+            markDirty();
+        }
+        return radiance;
     }
 
     /** Purely informative, the forge does its own check when it needs the charge. */

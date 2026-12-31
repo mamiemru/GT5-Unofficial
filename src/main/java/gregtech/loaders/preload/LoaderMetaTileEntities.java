@@ -304,11 +304,13 @@ import gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineSCStea
 import gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineSteam;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputBusME;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
+import gregtech.common.tileentities.machines.radiant.MTEHatchConfluenceTrigger;
 import gregtech.common.tileentities.machines.radiant.MTEHatchRadiantIntake;
 import gregtech.common.tileentities.machines.radiant.MTEHatchRadiantReceptor;
 import gregtech.common.tileentities.machines.radiant.MTEHatchRadiantRelease;
 import gregtech.common.tileentities.machines.radiant.MTERadiantAbsorber;
 import gregtech.common.tileentities.machines.radiant.MTERadiantCombiner;
+import gregtech.common.tileentities.machines.radiant.MTERadiantConfluenceForge;
 import gregtech.common.tileentities.machines.radiant.MTERadiantContainmentChamber;
 import gregtech.common.tileentities.machines.radiant.MTERadiantEmitter;
 import gregtech.common.tileentities.machines.radiant.MTERadiantMirror;
@@ -2123,6 +2125,15 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 HATCH_RADIANT_INTAKE.ID,
                 "radiant.hatch.intake",
                 "Radiant Intake Hatch",
+                VoltageIndex.UV).getStackForm(1L));
+        ItemList.Radiant_Confluence_Forge.set(
+            new MTERadiantConfluenceForge(RADIANT_CONFLUENCE_FORGE.ID, "radiant.forge", "Radiant Confluence Forge")
+                .getStackForm(1L));
+        ItemList.Hatch_Confluence_Trigger.set(
+            new MTEHatchConfluenceTrigger(
+                HATCH_CONFLUENCE_TRIGGER.ID,
+                "radiant.hatch.trigger",
+                "Confluence Trigger Hatch",
                 VoltageIndex.UV).getStackForm(1L));
         ItemList.Radiant_Absorber.set(
             new MTERadiantAbsorber(RADIANT_ABSORBER.ID, "radiant.absorber", "Radiant Absorber", VoltageIndex.UV)

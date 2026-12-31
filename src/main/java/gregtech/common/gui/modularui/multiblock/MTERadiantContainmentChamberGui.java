@@ -7,6 +7,7 @@ import net.minecraft.util.StatCollector;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widgets.ListWidget;
@@ -30,7 +31,9 @@ public class MTERadiantContainmentChamberGui extends MTEMultiBlockBaseGui<MTERad
                 .ordinal());
         syncManager.syncValue("radiantCharge", charge);
         syncManager.syncValue("radiantFill", fill);
+        final BooleanSyncValue open = new BooleanSyncValue(multiblock::isOpen);
         syncManager.syncValue("radiantLink", link);
+        syncManager.syncValue("radiantOpen", open);
 
         final ListWidget<IWidget, ?> list = super.createTerminalTextWidget(syncManager, parent);
         list.child(line(() -> getChargeText(charge.getIntValue(), fill.getIntValue())));
@@ -40,6 +43,10 @@ public class MTERadiantContainmentChamberGui extends MTEMultiBlockBaseGui<MTERad
             case TOO_FAR -> "GT5U.gui.text.radiant.too_far";
             case NOT_CONNECTED -> "GT5U.gui.text.radiant.not_connected";
             })));
+        list.child(
+            line(
+                () -> StatCollector.translateToLocal(
+                    open.getBoolValue() ? "GT5U.gui.text.radiant.open" : "GT5U.gui.text.radiant.closed")));
         return list;
     }
 

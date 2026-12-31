@@ -20,4 +20,18 @@ public class MTEHatchRadiantIntake extends MTEHatchRadiantBase implements IRadia
     public IMetaTileEntity newMetaEntity(IGregTechTileEntity tileEntity) {
         return new MTEHatchRadiantIntake(mName, mTier, mDescriptionArray, mTextures);
     }
+
+    /**
+     * Follows the conduit and empties the chamber at the other end, if it is open.
+     *
+     * @return radiance of the charge, 0 if there is none available
+     */
+    int takeCharge() {
+        final IGregTechTileEntity base = getBaseMetaTileEntity();
+        final RadiantConduitPath.Result end = RadiantConduitPath
+            .trace(base.getWorld(), base.getXCoord(), base.getYCoord(), base.getZCoord(), base.getFrontFacing());
+        if (end.status() != RadiantConduitPath.Status.CONNECTED) return 0;
+        return base.getIGregTechTileEntity(end.x(), end.y(), end.z())
+            .getMetaTileEntity() instanceof MTEHatchRadiantRelease release ? release.takeCharge() : 0;
+    }
 }

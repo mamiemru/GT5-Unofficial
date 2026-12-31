@@ -21,6 +21,22 @@ public class MTEHatchRadiantRelease extends MTEHatchRadiantBase implements IRadi
         return new MTEHatchRadiantRelease(mName, mTier, mDescriptionArray, mTextures);
     }
 
+    /** Chamber this hatch belongs to, may be outdated */
+    private MTERadiantContainmentChamber chamber;
+
+    void setChamber(MTERadiantContainmentChamber newChamber) {
+        chamber = newChamber;
+    }
+
+    /**
+     * Empties the chamber if it is open.
+     *
+     * @return radiance of the charge, 0 if there is none available
+     */
+    int takeCharge() {
+        return chamber != null && isOpen() && chamber.isReleasedBy(this) ? chamber.takeCharge() : 0;
+    }
+
     public boolean isOpen() {
         return getBaseMetaTileEntity().getStrongestRedstone() > 0;
     }

@@ -1,6 +1,6 @@
 # Spec : Radiant Confluence Forge
 
-- **Statut** : brouillon v0.23
+- **Statut** : brouillon v0.26
 - **Branche** : `prototype`
 - **Nom** : **Radiant Confluence Forge** (« le multi » dans ce document)
 
@@ -177,6 +177,7 @@ Ils agissent sur les faisceaux libres.
     coloré).
 - **[Proposé]** La chambre suit la ligne depuis sa beam hatch, avec les mêmes règles que le multi, uniquement quand son
   interface est ouverte et une fois par seconde.
+- **[Décidé]** L'interface indique aussi si la chambre est ouverte ou fermée (« Open » ou « Closed (needs redstone) »).
 - Cet état est informatif : seul le parcours fait par le multi lors de la lecture compte.
 
 ### 5.2 Usage avancé : recâblage automatique
@@ -234,7 +235,9 @@ Les connecteurs forment un pool :
 - **[Décidé]** Un connecteur est relié par câble à une seule chambre, et une chambre à un seul connecteur.
 - **[Proposé]** Un emplacement sans connecteur se remplit avec un casing. Un connecteur sans câble est ignoré.
 
-Forme générale, dimensions et casings restent à définir.
+**[Proposé]** Forme provisoire du prototype : cube creux de 7 × 7 × 7 en Radiant Naquadah Alloy Casing, contrôleur au
+centre en bas de la face avant, grille des connecteurs au centre de la face arrière, hatch de validation libre dans les
+casings. Pas de maintenance.
 
 ### 6.2 Recettes
 
@@ -295,7 +298,7 @@ Hatch de validation **[Proposé]** :
 Énergie pendant la pause :
 
 - **[Décidé]** La pause consomme des EU. Si l'énergie manque, la recette échoue et ses ingrédients sont perdus.
-- **[Proposé]** La consommation est la même que pendant l'exécution : EU/t de la recette, overclock et parallèles compris.
+- **[Décidé]** La consommation est la même que pendant l'exécution : EU/t de la recette, overclock et parallèles compris.
 - **[Proposé]** Les charges restent dans leurs chambres, puisque le multi ne les a pas encore prises.
 
 Durée et parallèles :
@@ -335,6 +338,8 @@ Pour une demande de 1 charge de 6 et 2 charges de 5 :
 
 - **[Décidé]** Un écart fait perdre toutes les charges prises.
 - **[Décidé]** La recette échoue et ses ingrédients sont perdus aussi.
+- **[Proposé]** Après un écart, le multi reste allumé et enchaîne sur la recette suivante. Après une coupure
+  d'énergie, il s'éteint comme les autres multis GT.
 - **[Proposé]** Le contrôleur affiche la demande, ce qui a été reçu, et la cause du dernier échec.
 
 ## 7. Contraintes techniques
@@ -415,3 +420,15 @@ Toutes les étapes : fonctionnement sur serveur dédié, état conservé après 
 
 1. **Réglages** : portée des faisceaux, durée de remplissage des chambres, et leur consommation à revoir plus tard.
 2. **Progression** : UV au minimum, vu les émetteurs, mais pour fabriquer quoi ? À voir plus tard.
+3. **Performances** : mesurer l'effet d'un gros réseau de faisceaux sur les TPS avant d'optimiser.
+
+### Limites assumées
+
+**[Décidé]** Ces points ont été examinés et restent ainsi :
+
+- la recette part dès que des ingrédients sont présents, comme sur les autres multis GT ;
+- la place en sortie n'est vérifiée qu'au lancement, comme sur les autres multis GT ;
+- le coût en EU est négligeable à ces tiers : le défi est l'automatisation ;
+- des émetteurs de bas tier fusionnés atteignent les mêmes valeurs qu'un émetteur de haut tier ;
+- une chambre arrêtée par un manque d'énergie doit être rallumée ;
+- le multi lance une recette même s'il a trop peu de connecteurs pour elle : au joueur d'assumer son infrastructure.
