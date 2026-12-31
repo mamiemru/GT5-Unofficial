@@ -17,9 +17,19 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class RadiantBeamRenderer {
 
-    private static final int MAX_DISPLAYED_RADIANCE = 100;
+    private static final int MAX_DISPLAYED_RADIANCE = 50;
 
     private RadiantBeamRenderer() {}
+
+    /**
+     * From red for weak beams to violet for strong ones, through pink. The square root spreads out the low values,
+     * which
+     * are closer to each other.
+     */
+    public static int getColor(int radiance) {
+        final float strength = Math.min(radiance, MAX_DISPLAYED_RADIANCE) / (float) MAX_DISPLAYED_RADIANCE;
+        return Color.HSBtoRGB(1.0F - 0.25F * (float) Math.sqrt(strength), 0.9F, 1.0F);
+    }
 
     /**
      * @param x      render position of the block the beam leaves from
@@ -27,10 +37,7 @@ public final class RadiantBeamRenderer {
      */
     public static void render(double x, double y, double z, ForgeDirection direction, int length, int radiance) {
         final float strength = Math.min(radiance, MAX_DISPLAYED_RADIANCE) / (float) MAX_DISPLAYED_RADIANCE;
-        // From red for weak beams to violet for strong ones, through pink. The square root spreads out the low values,
-        // which are closer to each other.
-        final float hue = 1.0F - 0.25F * (float) Math.sqrt(strength);
-        final int color = Color.HSBtoRGB(hue, 0.9F, 1.0F);
+        final int color = getColor(radiance);
         final double coreRadius = 0.03 + 0.04 * strength;
 
         final float lastBrightnessX = OpenGlHelper.lastBrightnessX;

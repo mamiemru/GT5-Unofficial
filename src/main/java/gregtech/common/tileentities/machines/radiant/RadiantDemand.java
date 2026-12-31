@@ -1,10 +1,6 @@
 package gregtech.common.tileentities.machines.radiant;
 
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
@@ -12,8 +8,10 @@ import java.util.stream.IntStream;
  */
 public final class RadiantDemand {
 
-    public static final int MAX_RADIANCE = 100;
+    public static final int MAX_RADIANCE = 50;
     public static final int MAX_AMOUNT = 4;
+    /** Maximum amount of charges of a recipe, including the random one */
+    public static final int MAX_CHARGES = 6;
 
     /** Radiance of each charge, sorted */
     private final int[] charges;
@@ -31,6 +29,7 @@ public final class RadiantDemand {
     /** Recipe asking for two types of beam. */
     public static RadiantDemand of(int radianceA, int amountA, int radianceB, int amountB) {
         if (radianceA == radianceB) throw new IllegalArgumentException("Both beams have the same radiance");
+        if (amountA + amountB > MAX_CHARGES) throw new IllegalArgumentException("Too many charges");
         return new RadiantDemand(
             IntStream.concat(Arrays.stream(repeat(radianceA, amountA)), Arrays.stream(repeat(radianceB, amountB)))
                 .toArray());
@@ -49,24 +48,27 @@ public final class RadiantDemand {
         return new RadiantDemand(charges.clone());
     }
 
+    /** @return these charges and another one */
+    RadiantDemand plusCharge(int radiance) {
+        final int[] result = Arrays.copyOf(charges, charges.length + 1);
+        result[charges.length] = radiance;
+        return new RadiantDemand(result);
+    }
+
     int[] toArray() {
         return charges.clone();
     }
 
-    /** @return amount of charges by radiance, highest radiance first */
-    public Map<Integer, Integer> getAmounts() {
-        final Map<Integer, Integer> amounts = new TreeMap<>(Collections.reverseOrder());
-        for (int charge : charges) amounts.merge(charge, 1, Integer::sum);
-        return amounts;
+    /** @return amount of different radiances */
+    int countTypes() {
+        return (int) Arrays.stream(charges)
+            .distinct()
+            .count();
     }
 
-    /** @return language independent description, like {@code 60 ×4, 5 ×1} */
     @Override
     public String toString() {
-        return getAmounts().entrySet()
-            .stream()
-            .map(entry -> entry.getKey() + " ×" + entry.getValue())
-            .collect(Collectors.joining(", "));
+        return Arrays.toString(charges);
     }
 
     @Override

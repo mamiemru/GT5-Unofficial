@@ -34,7 +34,16 @@ public class MTEHatchRadiantRelease extends MTEHatchRadiantBase implements IRadi
      * @return radiance of the charge, 0 if there is none available
      */
     int takeCharge() {
-        return chamber != null && isOpen() && chamber.isReleasedBy(this) ? chamber.takeCharge() : 0;
+        return isChargeAvailable() ? chamber.takeCharge() : 0;
+    }
+
+    /** @return radiance of the charge {@link #takeCharge} would return, without taking it */
+    int peekCharge() {
+        return isChargeAvailable() ? chamber.getCharge() : 0;
+    }
+
+    private boolean isChargeAvailable() {
+        return chamber != null && isOpen() && chamber.isReleasedBy(this);
     }
 
     public boolean isOpen() {

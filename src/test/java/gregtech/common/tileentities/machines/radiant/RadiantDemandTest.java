@@ -33,19 +33,12 @@ class RadiantDemandTest {
     }
 
     @Test
-    void descriptionStartsWithHighestRadiance() {
-        assertEquals(
-            "60 ×4, 5 ×1",
-            RadiantDemand.of(5, 1, 60, 4)
-                .toString());
-    }
-
-    @Test
     void recipesAreLimited() {
         assertThrows(IllegalArgumentException.class, () -> RadiantDemand.of(0, 1));
-        assertThrows(IllegalArgumentException.class, () -> RadiantDemand.of(101, 1));
+        assertThrows(IllegalArgumentException.class, () -> RadiantDemand.of(51, 1));
         assertThrows(IllegalArgumentException.class, () -> RadiantDemand.of(5, 0));
         assertThrows(IllegalArgumentException.class, () -> RadiantDemand.of(5, 5));
         assertThrows(IllegalArgumentException.class, () -> RadiantDemand.of(5, 1, 5, 1));
+        assertThrows(IllegalArgumentException.class, () -> RadiantDemand.of(5, 4, 6, 3));
     }
 }

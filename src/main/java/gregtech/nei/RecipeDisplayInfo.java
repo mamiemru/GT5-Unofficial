@@ -91,6 +91,17 @@ public class RecipeDisplayInfo {
         yPos += yShift;
     }
 
+    /**
+     * Leaves room for something that isn't text.
+     *
+     * @return y position of the reserved space
+     */
+    public int reserveSpace(int height) {
+        final int start = yPos;
+        yPos += height;
+        return start;
+    }
+
     public void drawTextMultipleLines(List<String> texts) {
         for (String text : texts) {
             drawText(text, 10);

@@ -19,9 +19,9 @@ public final class RadiantBeam {
     public static final int MAX_LENGTH = 64;
 
     public static final int MIN_TIER = VoltageIndex.UV;
-    public static final int MAX_TIER = VoltageIndex.UXV;
+    public static final int MAX_TIER = VoltageIndex.UIV;
 
-    private static final int[] EMITTER_RADIANCE = { 3, 7, 13, 24, 45, 80 };
+    private static final int[] EMITTER_RADIANCE = { 3, 7, 13, 25 };
 
     private RadiantBeam() {}
 

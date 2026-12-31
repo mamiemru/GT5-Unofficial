@@ -14,6 +14,7 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.ToIntFunction;
 
 import javax.annotation.Nonnull;
 
@@ -48,7 +49,9 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
+import gregtech.api.util.shutdown.SimpleShutDownReason;
 import gregtech.common.gui.modularui.multiblock.MTERadiantConfluenceForgeGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 
@@ -65,6 +68,8 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
     private static final int RADIUS = 3;
     private static final int HEIGHT = 7;
     private static final int DEPTH = 7;
+    private static final int READY_CHECK_INTERVAL = 10;
+    private static final ShutDownReason WRONG_DELIVERY = SimpleShutDownReason.ofCritical("wrong_radiant_delivery");
 
     private static final IStructureDefinition<MTERadiantConfluenceForge> STRUCTURE_DEFINITION = StructureDefinition
         .<MTERadiantConfluenceForge>builder()
@@ -83,7 +88,14 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
         .addElement(
             'C',
             buildHatchAdder(MTERadiantConfluenceForge.class)
-                .atLeast(InputBus, InputHatch, OutputBus, OutputHatch, Energy.or(ExoticEnergy), ForgeHatch.Trigger)
+                .atLeast(
+                    InputBus,
+                    InputHatch,
+                    OutputBus,
+                    OutputHatch,
+                    Energy.or(ExoticEnergy),
+                    ForgeHatch.Trigger,
+                    ForgeHatch.Sensor)
                 .casingIndex(CASING.getTextureId())
                 .hint(1)
                 .buildAndChain(CASING.asElement()))
@@ -97,15 +109,21 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
 
     private final List<MTEHatchRadiantIntake> intakes = new ArrayList<>();
     private final List<MTEHatchConfluenceTrigger> triggers = new ArrayList<>();
+    private final List<MTEHatchRadiantSensor> sensors = new ArrayList<>();
 
     /** Charges needed by the recipe that is being started */
     private RadiantDemand recipeDemand;
     /** Charges the forge is waiting for, or null if it isn't paused */
     private RadiantDemand awaited;
+    /** Radiance of the random beam of the current recipe, 0 if it has none */
+    private int randomRadiance;
     private boolean triggerPowered;
-    /** Demand and content of the last delivery if it failed, otherwise null */
+    /** Demand and content of the delivery that turned the machine off, otherwise null */
     private RadiantDemand failedDemand;
     private RadiantDemand failedDelivery;
+
+    private String readyCharges;
+    private long lastReadyCheck;
 
     public MTERadiantConfluenceForge(int id, String name, String nameRegional) {
         super(id, name, nameRegional);
@@ -134,6 +152,12 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
         return triggers.add(trigger);
     }
 
+    private boolean addSensor(IGregTechTileEntity tile, int casingIndex) {
+        if (tile == null || !(tile.getMetaTileEntity() instanceof MTEHatchRadiantSensor sensor)) return false;
+        sensor.updateTexture(casingIndex);
+        return sensors.add(sensor);
+    }
+
     private enum ForgeHatch implements IHatchElement<MTERadiantConfluenceForge> {
 
         Intake("gt.blockmachines.radiant.hatch.intake.name", MTERadiantConfluenceForge::addIntake,
@@ -150,6 +174,14 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
             @Override
             public long count(MTERadiantConfluenceForge forge) {
                 return forge.triggers.size();
+            }
+        },
+        Sensor("gt.blockmachines.radiant.hatch.sensor.name", MTERadiantConfluenceForge::addSensor,
+            MTEHatchRadiantSensor.class) {
+
+            @Override
+            public long count(MTERadiantConfluenceForge forge) {
+                return forge.sensors.size();
             }
         };
 
@@ -190,6 +222,7 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
         super.clearHatches();
         intakes.clear();
         triggers.clear();
+        sensors.clear();
     }
 
     @Override
@@ -222,6 +255,9 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
         if (triggers.size() != 1) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.need_exactly_one_confluence_trigger"));
         }
+        if (sensors.size() != 1) {
+            errors.add(StructureErrors.of("GT5U.gui.text.structure_error.need_exactly_one_radiant_sensor"));
+        }
     }
 
     @Override
@@ -249,12 +285,17 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
         final String anyCasing = StatCollector.translateToLocal("gt.blockmachines.radiant.chamber.tooltip.any_casing");
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.radiant.forge.machinetype"));
-        for (int i = 1; i <= 5; i++) {
+        for (int i = 1; i <= 6; i++) {
             tt.addInfo(StatCollector.translateToLocal("gt.blockmachines.radiant.forge.tooltip." + i));
         }
-        tt.beginStructureBlock(7, 7, 7, true)
+        tt.addInfo(
+            StatCollector.translateToLocalFormatted(
+                "gt.blockmachines.radiant.forge.tooltip.overclock",
+                RadiantOverclock.BASE_PARALLEL,
+                RadiantOverclock.MIN_DURATION / 20))
+            .beginStructureBlock(7, 7, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
-            .addCasing("0-212", CASING.getLocalizedName(), false)
+            .addCasing("0-211", CASING.getLocalizedName(), false)
             .addMiscHatch(
                 "1-9",
                 StatCollector.translateToLocal("gt.blockmachines.radiant.hatch.intake.name"),
@@ -263,6 +304,11 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
             .addMiscHatch(
                 "1",
                 StatCollector.translateToLocal("gt.blockmachines.radiant.hatch.trigger.name"),
+                anyCasing,
+                1)
+            .addMiscHatch(
+                "1",
+                StatCollector.translateToLocal("gt.blockmachines.radiant.hatch.sensor.name"),
                 anyCasing,
                 1)
             .addInputAny("1+", anyCasing, 1)
@@ -283,7 +329,8 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
 
     @Override
     public int getMaxParallelRecipes() {
-        return Integer.MAX_VALUE;
+        // more are possible with enough energy, see createProcessingLogic
+        return RadiantOverclock.BASE_PARALLEL;
     }
 
     @Override
@@ -292,8 +339,31 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
 
             @Nonnull
             @Override
+            protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
+                maxParallel = getTrueParallel();
+                // a lower limit was set by the player
+                if (maxParallel >= RadiantOverclock.BASE_PARALLEL) {
+                    maxParallel = RadiantOverclock
+                        .getMaxParallel(recipe.mDuration, recipe.mEUt, availableVoltage * availableAmperage);
+                }
+                return CheckRecipeResultRegistry.SUCCESSFUL;
+            }
+
+            @Nonnull
+            @Override
+            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
+                return super.createOverclockCalculator(recipe)
+                    .setMaxOverclocks(RadiantOverclock.getMaxOverclocks(recipe.mDuration));
+            }
+
+            @Nonnull
+            @Override
             protected CheckRecipeResult onRecipeStart(@Nonnull GTRecipe recipe) {
-                recipeDemand = recipe.getMetadata(RecipeMaps.RADIANT_DEMAND);
+                final RadiantBeams beams = recipe.getMetadata(RecipeMaps.RADIANT_BEAMS);
+                if (beams == null) return CheckRecipeResultRegistry.SUCCESSFUL;
+                randomRadiance = beams.roll(getBaseMetaTileEntity().getWorld().rand);
+                recipeDemand = randomRadiance > 0 ? beams.getFixed()
+                    .plusCharge(randomRadiance) : beams.getFixed();
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
         }.setMaxParallelSupplier(this::getTrueParallel);
@@ -303,6 +373,7 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
     @Override
     public CheckRecipeResult checkProcessing() {
         recipeDemand = null;
+        randomRadiance = 0;
         final CheckRecipeResult result = super.checkProcessing();
         awaited = result.wasSuccessful() ? recipeDemand : null;
         return result;
@@ -333,36 +404,38 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
         final boolean pulse = powered && !triggerPowered;
         triggerPowered = powered;
         if (pulse && awaited != null && awaited == awaitedBefore) receiveDelivery();
+
+        final int signal = getAwaitedRandomRadiance();
+        sensors.forEach(sensor -> sensor.setRadiance(signal));
     }
 
     private void receiveDelivery() {
-        final RadiantDemand delivery = RadiantDemand.ofCharges(
-            intakes.stream()
-                .mapToInt(MTEHatchRadiantIntake::takeCharge)
-                .filter(radiance -> radiance > 0)
-                .toArray());
+        final RadiantDemand delivery = collectCharges(MTEHatchRadiantIntake::takeCharge);
         if (delivery.equals(awaited)) {
-            failedDemand = null;
-            failedDelivery = null;
             awaited = null;
         } else {
             failedDemand = awaited;
             failedDelivery = delivery;
-            voidRecipe();
+            // the ingredients are already gone
+            stopMachine(WRONG_DELIVERY);
         }
         markDirty();
     }
 
-    /** Drops the current recipe without turning the machine off. Its ingredients are already gone. */
-    private void voidRecipe() {
-        awaited = null;
-        mOutputItems = null;
-        mOutputFluids = null;
-        lEUt = 0;
-        mProgresstime = 0;
-        mMaxProgresstime = 0;
-        mEfficiencyIncrease = 0;
-        scheduleRecipeCheckImmediate();
+    private RadiantDemand collectCharges(ToIntFunction<MTEHatchRadiantIntake> getter) {
+        return RadiantDemand.ofCharges(
+            intakes.stream()
+                .mapToInt(getter)
+                .filter(radiance -> radiance > 0)
+                .toArray());
+    }
+
+    /** The result of a failed delivery stays visible until the machine is turned on again. */
+    @Override
+    public void onEnableWorking() {
+        super.onEnableWorking();
+        failedDemand = null;
+        failedDelivery = null;
     }
 
     @Override
@@ -372,18 +445,40 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
     }
 
     /** @return charges the forge is waiting for, empty if it isn't waiting */
-    public String getAwaitedText() {
-        return awaited == null ? "" : awaited.toString();
+    public String getAwaitedCharges() {
+        return awaited == null ? "" : RadiantChecklist.encode(awaited);
+    }
+
+    /**
+     * Follows every conduit, so only to be used while the GUI is open.
+     *
+     * @return charges the forge would receive if it was triggered now, empty if there are none or if it isn't waiting
+     */
+    public String getReadyCharges() {
+        final IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (awaited == null || base == null || !base.isServerSide()) return "";
+        final long time = base.getWorld()
+            .getTotalWorldTime();
+        if (readyCharges == null || Math.abs(time - lastReadyCheck) >= READY_CHECK_INTERVAL) {
+            lastReadyCheck = time;
+            readyCharges = RadiantChecklist.encode(collectCharges(MTEHatchRadiantIntake::peekCharge));
+        }
+        return readyCharges;
+    }
+
+    /** @return radiance of the random beam the forge is waiting for, 0 if there is none */
+    public int getAwaitedRandomRadiance() {
+        return awaited == null ? 0 : randomRadiance;
     }
 
     /** @return charges needed by the last delivery, empty if it didn't fail */
-    public String getFailedDemandText() {
-        return failedDemand == null ? "" : failedDemand.toString();
+    public String getFailedDemand() {
+        return failedDemand == null ? "" : RadiantChecklist.encode(failedDemand);
     }
 
     /** @return charges received by the last delivery if it failed, empty if there were none */
-    public String getFailedDeliveryText() {
-        return failedDelivery == null ? "" : failedDelivery.toString();
+    public String getFailedDelivery() {
+        return failedDelivery == null ? "" : RadiantChecklist.encode(failedDelivery);
     }
 
     @Override
@@ -391,6 +486,7 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
         super.saveNBTData(nbt);
         nbt.setBoolean("triggerPowered", triggerPowered);
         saveCharges(nbt, "awaitedCharges", awaited);
+        nbt.setInteger("randomRadiance", randomRadiance);
         saveCharges(nbt, "failedDemand", failedDemand);
         saveCharges(nbt, "failedDelivery", failedDelivery);
     }
@@ -400,6 +496,7 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
         super.loadNBTData(nbt);
         triggerPowered = nbt.getBoolean("triggerPowered");
         awaited = loadCharges(nbt, "awaitedCharges");
+        randomRadiance = nbt.getInteger("randomRadiance");
         failedDemand = loadCharges(nbt, "failedDemand");
         failedDelivery = loadCharges(nbt, "failedDelivery");
     }

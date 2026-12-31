@@ -2824,8 +2824,6 @@ public enum ItemList implements IItemContainer {
     Radiant_Emitter_UHV,
     Radiant_Emitter_UEV,
     Radiant_Emitter_UIV,
-    Radiant_Emitter_UMV,
-    Radiant_Emitter_UXV,
     Radiant_Mirror,
     Radiant_Absorber,
     Radiant_Combiner,
@@ -2836,6 +2834,7 @@ public enum ItemList implements IItemContainer {
     Hatch_Radiant_Intake,
     Radiant_Confluence_Forge,
     Hatch_Confluence_Trigger,
+    Hatch_Radiant_Sensor,
     Radiant_Conduit,
 
     StableBaryonContainmentUnit,

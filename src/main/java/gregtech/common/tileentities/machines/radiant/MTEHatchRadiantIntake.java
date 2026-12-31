@@ -21,17 +21,29 @@ public class MTEHatchRadiantIntake extends MTEHatchRadiantBase implements IRadia
         return new MTEHatchRadiantIntake(mName, mTier, mDescriptionArray, mTextures);
     }
 
+    /** @return radiance of the charge {@link #takeCharge} would return, without taking it */
+    int peekCharge() {
+        final MTEHatchRadiantRelease release = findRelease();
+        return release == null ? 0 : release.peekCharge();
+    }
+
     /**
-     * Follows the conduit and empties the chamber at the other end, if it is open.
+     * Empties the chamber at the other end of the conduit, if it is open.
      *
      * @return radiance of the charge, 0 if there is none available
      */
     int takeCharge() {
+        final MTEHatchRadiantRelease release = findRelease();
+        return release == null ? 0 : release.takeCharge();
+    }
+
+    /** Follows the conduit, returns null if it doesn't lead to a chamber. */
+    private MTEHatchRadiantRelease findRelease() {
         final IGregTechTileEntity base = getBaseMetaTileEntity();
         final RadiantConduitPath.Result end = RadiantConduitPath
             .trace(base.getWorld(), base.getXCoord(), base.getYCoord(), base.getZCoord(), base.getFrontFacing());
-        if (end.status() != RadiantConduitPath.Status.CONNECTED) return 0;
+        if (end.status() != RadiantConduitPath.Status.CONNECTED) return null;
         return base.getIGregTechTileEntity(end.x(), end.y(), end.z())
-            .getMetaTileEntity() instanceof MTEHatchRadiantRelease release ? release.takeCharge() : 0;
+            .getMetaTileEntity() instanceof MTEHatchRadiantRelease release ? release : null;
     }
 }

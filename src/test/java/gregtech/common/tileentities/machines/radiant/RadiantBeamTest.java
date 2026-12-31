@@ -25,15 +25,13 @@ class RadiantBeamTest {
         assertEquals(3, RadiantBeam.getEmitterRadiance(VoltageIndex.UV));
         assertEquals(7, RadiantBeam.getEmitterRadiance(VoltageIndex.UHV));
         assertEquals(13, RadiantBeam.getEmitterRadiance(VoltageIndex.UEV));
-        assertEquals(24, RadiantBeam.getEmitterRadiance(VoltageIndex.UIV));
-        assertEquals(45, RadiantBeam.getEmitterRadiance(VoltageIndex.UMV));
-        assertEquals(80, RadiantBeam.getEmitterRadiance(VoltageIndex.UXV));
+        assertEquals(25, RadiantBeam.getEmitterRadiance(VoltageIndex.UIV));
     }
 
     @Test
     void noEmitterOutsideOfTierRange() {
         assertEquals(0, RadiantBeam.getEmitterRadiance(VoltageIndex.ZPM));
-        assertEquals(0, RadiantBeam.getEmitterRadiance(VoltageIndex.MAX));
+        assertEquals(0, RadiantBeam.getEmitterRadiance(VoltageIndex.UMV));
     }
 
     @Test

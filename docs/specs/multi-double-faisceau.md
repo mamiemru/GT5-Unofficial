@@ -1,6 +1,6 @@
 # Spec : Radiant Confluence Forge
 
-- **Statut** : brouillon v0.26
+- **Statut** : brouillon v0.38
 - **Branche** : `prototype`
 - **Nom** : **Radiant Confluence Forge** (« le multi » dans ce document)
 
@@ -44,7 +44,8 @@ dédié.
 | Sensor hatch | Radiant Sensor Hatch |
 | Hatch de validation | Confluence Trigger Hatch |
 
-Affichage d'une recette dans NEI : `Radiance 60 ×4`, `Radiance 5 / 7 / 9 ×1`.
+Affichage des faisceaux, dans NEI comme dans le contrôleur : **[Décidé]** une case par chambre à ouvrir, sans
+multiplication. Dans NEI, elle a la couleur du faisceau. NEI donne aussi le nombre de chambres nécessaires.
 
 ## 2. Le faisceau
 
@@ -80,17 +81,21 @@ Serveur et client :
 
 - **[Décidé]** Il est alimenté en EU, et son voltage seul détermine la valeur émise. Il n'y a pas de circuit.
 - **[Décidé]** Le premier émetteur est en **UV**. Il n'en existe pas en dessous.
-- **[Décidé]** La valeur double à peu près à chaque tier, de 3 (UV) à 80 (UXV), selon le tableau ci-dessous.
+- **[Décidé]** La valeur double à peu près à chaque tier, de 3 (UV) à 25 (UIV), selon le tableau ci-dessous.
+- **[Décidé]** Le dernier émetteur est en **UIV**.
 - **[Décidé]** Il utilise 1 A de son tier. Fournir plus d'ampères n'a aucun effet pour l'instant.
 - **[Proposé]** Il y a un émetteur par tier, comme pour les machines GT classiques.
 - **[Proposé]** Il consomme cet ampère en continu. Sans énergie suffisante, il n'émet rien.
 
-| UV | UHV | UEV | UIV | UMV | UXV |
-|---|---|---|---|---|---|
-| 3 | 7 | 13 | 24 | 45 | 80 |
+| UV | UHV | UEV | UIV |
+|---|---|---|---|
+| 3 | 7 | 13 | 25 |
 
 Les autres valeurs s'obtiennent avec les fusionneurs et les diviseurs. Toutes sont accessibles dès UV, puisque diviser un 3
-donne 2 et 1. Aucun émetteur n'atteint 100 seul : il faut par exemple UXV + UEV + UHV (80 + 13 + 7).
+donne 2 et 1. Avec une seule fusion au maximum, on a déjà 14 valeurs :
+3, 6, 7, 10, 13, 14, 16, 20, 25, 26, 28, 32, 38 et 50.
+
+Les tiers s'enchaînent aussi par division : 25 donne 13 et 12, 13 donne 7 et 6, 7 donne 4 et 3.
 
 **[Décidé]** Le coût en EU n'est pas un levier d'équilibrage : il est négligeable à ces tiers. L'intérêt d'un émetteur de
 haut tier est de réduire la place et la complexité du montage.
@@ -102,8 +107,8 @@ Ils agissent sur les faisceaux libres.
 | Utilitaire | Entrées | Sorties | Règle | Exemple |
 |---|---|---|---|---|
 | Miroir | 1 | 1 | Change la direction, valeur inchangée | 3 → 3 |
-| Fusionneur | 2 | 1 | Somme des entrées | 3 + 24 → 27 |
-| Diviseur | 1 | 2 | Sortie 1 : `ceil(n / 2)` ; sortie 2 : le reste | 27 → 14 et 13 |
+| Fusionneur | 2 | 1 | Somme des entrées | 3 + 13 → 16 |
+| Diviseur | 1 | 2 | Sortie 1 : `ceil(n / 2)` ; sortie 2 : le reste | 13 → 7 et 6 |
 | Bloqueur | 1 | 0 ou 1 | Redstone ON : absorbe tout. OFF : laisse passer | 13 → rien |
 
 - **[Décidé]** Le bloqueur absorbe quand il reçoit un signal redstone.
@@ -121,9 +126,9 @@ Ils agissent sur les faisceaux libres.
 
 ```
 Émetteur UV (3)   ──┐
-                    ├─ Fusionneur (27) ── Diviseur ─┬─ sortie 1 : 14 ── [miroirs] ── Chambre « 14 »
-Émetteur UIV (24) ──┘                               └─ sortie 2 : 13 ── Bloqueur ─── Chambre « 13 »
-                                                                  (ON : absorbé, OFF : stocké)
+                    ├─ Fusionneur (16) ── Diviseur ─┬─ sortie 1 : 8 ── [miroirs] ── Chambre « 8 »
+Émetteur UEV (13) ──┘                               └─ sortie 2 : 8 ── Bloqueur ─── Chambre « 8 »
+                                                                 (ON : absorbé, OFF : stocké)
 ```
 
 ## 5. La chambre de stockage
@@ -210,7 +215,7 @@ où le multi lit les chambres.
 
 Neuf connecteurs câblés de façon fixe suffisent toujours pour une recette donnée, d'après les limites de 6.2 et 6.3 :
 
-- deux faisceaux fixes : 4 + 4 = 8 chambres au plus ;
+- deux faisceaux fixes : 6 chambres au plus ;
 - un faisceau fixe et un aléatoire : 4 + 3 variations = 7 chambres au plus.
 
 Le recâblage sert à enchaîner plusieurs recettes différentes sur un même multi, ou à garder des chambres de réserve.
@@ -251,8 +256,10 @@ Une recette contient :
 | | Faisceau fixe | Faisceau aléatoire |
 |---|---|---|
 | Nombre par recette | 1 ou 2 | 0 ou 1 [Décidé] |
-| Valeur | 1 à 100 [Décidé] | 1 à 15 (limite du signal redstone) |
+| Valeur | 1 à 50 [Décidé] | 1 à 15 (limite du signal redstone) |
 | Quantité de charges | 1 à 4 [Décidé] | toujours 1 [Décidé] |
+
+**[Décidé]** Une recette demande **6 charges au maximum** en tout, faisceau aléatoire compris.
 
 Les valeurs élevées dépassent ce que produit un seul émetteur : le joueur doit construire une infrastructure de
 fusionneurs et de diviseurs.
@@ -270,7 +277,7 @@ fois, il faut **une chambre par charge** : ici une chambre « 6 » et deux chamb
 - **[Proposé]** Le tirage a lieu après la consommation des ingrédients et il est sauvegardé : on ne peut pas le relancer
   en redémarrant la machine.
 
-Exemple : A = 4 charges de 60, B = 1 charge parmi {5, 7, 9}. Le joueur prépare quatre chambres « 60 » et une chambre par
+Exemple : A = 4 charges de 40, B = 1 charge parmi {5, 7, 9}. Le joueur prépare quatre chambres « 40 » et une chambre par
 valeur de B, soit sept connecteurs, et n'ouvre que les cinq bonnes chambres.
 
 ### 6.4 Déroulement
@@ -294,6 +301,10 @@ Hatch de validation **[Proposé]** :
   ne déclenche rien.
 - **[Décidé]** Pendant la pause, l'interface du contrôleur affiche les faisceaux requis avec leurs quantités, y compris la
   valeur aléatoire tirée.
+- **[Décidé]** Dans le contrôleur, la couleur des cases dit seulement si c'est bon : vert = prêt,
+  rouge = manquant, gris = pas demandé.
+- **[Décidé]** Chaque case indique si sa charge est prête (✔) ou manquante (✘). Les charges en trop, 9 au plus, ont leur
+  propre rangée en dessous, sous « Not needed ». C'est informatif : seule la lecture au déclenchement compte.
 
 Énergie pendant la pause :
 
@@ -303,12 +314,12 @@ Hatch de validation **[Proposé]** :
 
 Durée et parallèles :
 
-- **[Décidé]** Les parallèles sont **illimités** : seuls l'énergie disponible et les ingrédients les limitent. La limite
-  technique est celle d'un `int`.
-- **[Décidé]** Le calcul des parallèles, de l'overclock et de la durée utilise le code commun de GT, sans formule propre
-  à ce multi.
-- Conséquence : l'énergie sert d'abord à faire des parallèles. L'overclock, et donc une durée plus courte, n'utilise que
-  l'énergie qui reste quand les ingrédients manquent pour en faire plus.
+- **[Décidé]** Une recette n'est jamais accélérée sous **5 secondes**, le temps de remplissage d'une chambre. Une recette plus
+  courte garde sa durée.
+- **[Décidé]** L'énergie sert dans cet ordre : jusqu'à **256 parallèles**, puis l'overclock (chaque ×4 d'énergie divise la
+  durée par 2) jusqu'à la durée minimale, puis encore plus de parallèles. Les ingrédients restent une limite.
+- **[Décidé]** Le calcul de l'overclock, des EU et de la durée utilise le code commun de GT. Seules les limites sont propres à
+  ce multi.
 - **[Proposé]** Le temps de pause ne compte pas dans la durée.
 - **[Décidé]** Les parallèles n'affectent pas les faisceaux : une livraison sert pour tous les parallèles.
 - **[Proposé]** Ils multiplient les ingrédients, les sorties et les EU. Un échec fait donc perdre les ingrédients de tous
@@ -318,6 +329,7 @@ Durée et parallèles :
 
 - **[Décidé]** Elle n'annonce que le faisceau aléatoire, par la force de son signal redstone : 0 = rien, 1 à 15 sinon.
 - **[Proposé]** La force du signal **est** la valeur demandée : un signal de 7 demande un faisceau de 7.
+- **[Proposé]** Le signal sort seulement par la face avant de la hatch, pour ne pas alimenter une hatch de validation voisine.
 - **[Proposé]** Le signal dure toute la pause et s'éteint à la lecture.
 - **[Décidé]** Les faisceaux fixes ne sont pas annoncés : le joueur les connaît par NEI et par le contrôleur, et c'est à
   lui de les fournir quand il lance la recette.
@@ -338,8 +350,8 @@ Pour une demande de 1 charge de 6 et 2 charges de 5 :
 
 - **[Décidé]** Un écart fait perdre toutes les charges prises.
 - **[Décidé]** La recette échoue et ses ingrédients sont perdus aussi.
-- **[Proposé]** Après un écart, le multi reste allumé et enchaîne sur la recette suivante. Après une coupure
-  d'énergie, il s'éteint comme les autres multis GT.
+- **[Décidé]** Après un écart, le multi s'éteint. Son interface garde le détail de l'échec jusqu'à ce que le joueur le rallume
+  avec le bouton, ce qui remet l'affichage à zéro. Deux recettes ne sont donc jamais affichées en même temps.
 - **[Proposé]** Le contrôleur affiche la demande, ce qui a été reçu, et la cause du dernier échec.
 
 ## 7. Contraintes techniques
@@ -356,7 +368,7 @@ Classes GT à réutiliser :
 
 - `ProcessingLogic`, qui s'appuie sur `ParallelHelper` et `OverclockCalculator`, pour choisir la recette, consommer les
   ingrédients et calculer parallèles, EU/t et durée ;
-- `getMaxParallelRecipes()`, qui renverra `Integer.MAX_VALUE` ;
+- `getMaxParallelRecipes()`, qui renvoie 256, limite relevée quand l'énergie le permet ;
 - `onRunningTick()`, qui prélève déjà les EU et arrête la machine s'ils manquent. La pause se greffe ici : les EU sont
   prélevés, mais la progression n'avance pas.
 
@@ -373,9 +385,9 @@ Exclus : textures définitives, équilibrage, recettes de fabrication des blocs,
 
 Étape 1
 
-- [ ] Un émetteur UV émet 3 et un UXV émet 80 ; sans énergie, ils n'émettent rien.
+- [ ] Un émetteur UV émet 3 et un UIV émet 25 ; sans énergie, ils n'émettent rien.
 - [ ] Fournir plus de 1 A ne change pas la valeur émise.
-- [ ] 3 et 24 fusionnés donnent 27, puis 14 et 13 après division.
+- [ ] 3 et 13 fusionnés donnent 16 ; 13 divisé donne 7 et 6.
 - [ ] Le bloqueur absorbe avec un signal redstone et laisse passer sans.
 - [ ] Le trait affiché correspond au trajet réel, et un bloc opaque le coupe.
 - [ ] Une boucle ne bloque pas le serveur et ne fait pas croître la valeur.
