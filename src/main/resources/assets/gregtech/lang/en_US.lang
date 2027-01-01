@@ -8967,6 +8967,13 @@ gt.blockcasings.bec.4.name=Peace Enforcement Casing
 gt.blockcasings.bec.5.name=Condensate Transformative Coil
 gt.blockcasings.bec.6.name=Condensate Guidance Coil
 
+gt.radiant_casings.name=Radiant Casing
+gt.radiant_casings.0.name=Radiant Hohlraum Lining
+gt.radiant_casings.1.name=Radiant Focusing Coil
+gt.radiant_casings.2.name=Radiant Support Frame
+gt.radiant_casings.3.name=Radiant Cavity Shell
+gt.radiant_glass.name=Radiant Glass
+gt.radiant_glass.0.name=Radiant Viewport Glass
 gt.blockglass1.0.name=Chemical Grade Glass
 gt.blockglass1.1.name=Electron-Permeable Neutronium Coated Glass
 gt.blockglass1.2.name=Omni-Purpose Infinity Fused Glass

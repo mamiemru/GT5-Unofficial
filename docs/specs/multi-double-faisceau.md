@@ -1,6 +1,6 @@
 # Spec : Radiant Confluence Forge
 
-- **Statut** : brouillon v0.38
+- **Statut** : brouillon v0.43
 - **Branche** : `prototype`
 - **Nom** : **Radiant Confluence Forge** (« le multi » dans ce document)
 
@@ -79,7 +79,8 @@ Serveur et client :
 
 ## 3. L'émetteur
 
-- **[Décidé]** Il est alimenté en EU, et son voltage seul détermine la valeur émise. Il n'y a pas de circuit.
+- **[Décidé]** Il est alimenté en EU, et son voltage seul détermine la valeur émise. Il n'y a pas de circuit
+  ni de réglage : un émetteur d'un tier donné émet toujours la même valeur.
 - **[Décidé]** Le premier émetteur est en **UV**. Il n'en existe pas en dessous.
 - **[Décidé]** La valeur double à peu près à chaque tier, de 3 (UV) à 25 (UIV), selon le tableau ci-dessous.
 - **[Décidé]** Le dernier émetteur est en **UIV**.
@@ -139,14 +140,20 @@ Ils agissent sur les faisceaux libres.
 - **[Décidé]** Sa beam hatch s'ouvre par redstone. Une chambre ouverte met sa charge à disposition du multi.
 - **[Décidé]** Pour le joueur, c'est la beam hatch qui libère le faisceau. Dans le code, c'est le multi qui vient lire les
   chambres ouvertes et vider leur charge ; le faisceau visible est un effet de rendu.
-- **[Décidé]** C'est un petit multibloc de 5*5*7: une entrée de faisceau, une beam hatch de sortie, une energy hatch.
-- **[Décidé]** Le contrôleur est au centre en bas de la face avant. L'entrée de faisceau et la beam hatch de sortie sont
-  obligatoirement au centre d'une face.
+- **[Décidé]** C'est un multibloc avec une entrée de faisceau, une beam hatch de sortie et une energy hatch.
+- **[Décidé]** Forme de **cavité perlée** : trois cellules rondes en file, séparées par des cols étroits, de 7 × 8 × 13
+  (largeur × hauteur × profondeur). L'inspiration est la cavité supraconductrice TESLA.
+- **[Proposé]** Les deux bouts sont en Radiant Naquadah Alloy Casing. Le reste reprend les bobines, le châssis et le verre du
+  multi, plus un bloc propre à la chambre : Radiant Cavity Shell, en niobium, fabriqué en UV.
+- **[Proposé]** Animation à faire : les trois cellules s'allument une par une pendant le remplissage, dans la couleur de la
+  charge.
+- **[Décidé]** Le contrôleur est dans le bout avant, en bas au centre, et non au sol : 2 blocs sous la hatch centrale.
+  L'entrée de faisceau et la beam hatch de sortie sont obligatoirement au centre d'une face.
 - **[Proposé]** Ces deux places sont le centre de la face avant et celui de la face arrière, une hatch sur chacune, dans
-  l'ordre voulu par le joueur. L'energy hatch remplace n'importe quel autre casing.
+  l'ordre voulu par le joueur. L'energy hatch remplace n'importe quel casing des deux bouts.
 - **[Décidé]** Une chambre stocke **une seule charge**, donc une seule valeur. Elle est soit vide, soit pleine.
-- **[Proposé]** Une chambre vide se remplit après 5 secondes de faisceau stable. Si la valeur change pendant ce temps, le
-  remplissage recommence.
+- **[Proposé]** Une chambre vide se remplit après 5 secondes de faisceau stable, moins avec un meilleur tier (voir 6.7). Si la
+  valeur change pendant ce temps, le remplissage recommence.
 - **[Proposé]** Une chambre pleine ignore le faisceau entrant. Une fois vidée, elle se remplit à nouveau toute seule.
 - **[Proposé]** Ouvrir une chambre ne la vide pas : elle garde sa charge tant que le multi ne l'a pas prise.
 - **[Décidé]** Sa beam hatch est reliée par câble à un connecteur du multi (voir 5.1).
@@ -240,9 +247,18 @@ Les connecteurs forment un pool :
 - **[Décidé]** Un connecteur est relié par câble à une seule chambre, et une chambre à un seul connecteur.
 - **[Proposé]** Un emplacement sans connecteur se remplit avec un casing. Un connecteur sans câble est ignoré.
 
-**[Proposé]** Forme provisoire du prototype : cube creux de 7 × 7 × 7 en Radiant Naquadah Alloy Casing, contrôleur au
-centre en bas de la face avant, grille des connecteurs au centre de la face arrière, hatch de validation libre dans les
-casings. Pas de maintenance.
+**[Décidé]** Forme de **hohlraum** : un four cylindrique couché, doublé d'or, de 11 × 12 × 15 (largeur × hauteur × profondeur).
+Les faisceaux entrent par l'arrière. L'inspiration est Pike et al., « A photon-photon collider in a vacuum hohlraum »
+(Nature Photonics, 2014).
+
+- **[Décidé]** Contrôleur au centre en bas de l'avant, grille des connecteurs au centre de la face arrière.
+- **[Proposé]** Coque en Radiant Naquadah Alloy Casing, où se placent librement les autres hatches.
+- **[Décidé]** Quatre blocs propres au multi, avec leurs textures : Radiant Hohlraum Lining (doublure d'or), Radiant Focusing
+  Coil (anneaux), Radiant Support Frame (socle) et Radiant Viewport Glass (bande sur le dessus, pour voir l'intérieur).
+- **[Décidé]** Ils se fabriquent en UV. **[Proposé]** À l'assembleur, par 4, avec la même soudure que la coque.
+- **[Proposé]** Pas de maintenance.
+- **[Proposé]** Animation à faire : le cœur prend la couleur du faisceau aléatoire pendant la pause, et chaque charge entre
+  avec sa couleur à la livraison.
 
 ### 6.2 Recettes
 
@@ -333,6 +349,8 @@ Durée et parallèles :
 - **[Proposé]** Le signal dure toute la pause et s'éteint à la lecture.
 - **[Décidé]** Les faisceaux fixes ne sont pas annoncés : le joueur les connaît par NEI et par le contrôleur, et c'est à
   lui de les fournir quand il lance la recette.
+- **[Décidé]** Pas de sensor hatch réglable pour annoncer les charges fixes. Pour qu'un même parc de chambres serve plusieurs
+  recettes, c'est l'automatisation qui envoie les ingrédients qui sait quelle recette part, et donc quelles chambres ouvrir.
 
 ### 6.6 Écart de livraison
 
@@ -353,6 +371,28 @@ Pour une demande de 1 charge de 6 et 2 charges de 5 :
 - **[Décidé]** Après un écart, le multi s'éteint. Son interface garde le détail de l'échec jusqu'à ce que le joueur le rallume
   avec le bouton, ce qui remet l'affichage à zéro. Deux recettes ne sont donc jamais affichées en même temps.
 - **[Proposé]** Le contrôleur affiche la demande, ce qui a été reçu, et la cause du dernier échec.
+
+### 6.7 Tiers
+
+**[Décidé]** La chambre et le multi ont des tiers. Le joueur améliore son installation en remplaçant des blocs, sans changer
+la forme des machines. **[Décidé]** Plus le tier d'une recette est haut, plus elle demande de charges.
+
+Valeurs **[Proposé]** :
+
+| Tier | Charges par recette, au plus | Remplissage d'une chambre | Durée minimale d'une recette |
+|---|---|---|---|
+| UV | 3 | 5 s | 5 s |
+| UHV | 4 | 4 s | 4 s |
+| UEV | 5 | 3 s | 3 s |
+| UIV | 6 | 2 s | 2 s |
+
+- **[Proposé]** Le tier de la chambre vient de ses Radiant Cavity Shells, celui du multi de ses Radiant Focusing Coils. Il y a
+  une version de ces deux blocs par tier.
+- **[Proposé]** Les blocs qui donnent le tier doivent être tous du même tier dans une machine. Les bobines de la chambre
+  peuvent être de n'importe quel tier.
+- **[Proposé]** Le multi refuse une recette d'un tier supérieur au sien.
+- **[Proposé]** Un tier supérieur réutilise les valeurs des tiers précédents et en ajoute une ou deux. Les anciens émetteurs
+  et chambres servent donc encore : le joueur en ajoute, il ne les remplace pas.
 
 ## 7. Contraintes techniques
 

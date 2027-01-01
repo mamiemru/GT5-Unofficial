@@ -53,10 +53,12 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
     /** The chamber runs in short cycles that only consume energy. */
     private static final int CYCLE_TIME = 20;
     private static final int LINK_CHECK_INTERVAL = 20;
-    /** Distance between the controller, in the bottom center of the front, and the sides. */
-    private static final int RADIUS = 2;
-    private static final int HEIGHT = 5;
-    private static final int DEPTH = 7;
+    /** Distance between the controller, in the center of the front, and the sides. */
+    private static final int RADIUS = 3;
+    private static final int HEIGHT = 8;
+    /** Distance between the controller and the top, the base is below it. */
+    private static final int CONTROLLER_OFFSET = 5;
+    private static final int DEPTH = 13;
 
     private static final IStructureDefinition<MTERadiantContainmentChamber> STRUCTURE_DEFINITION = StructureDefinition
         .<MTERadiantContainmentChamber>builder()
@@ -64,13 +66,20 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
         .addShape(
             STRUCTURE_PIECE_MAIN,
             new String[][] {
-                { "CCCCC", "CCCCC", "CCRCC", "CCCCC", "CC~CC" },
-                { "CCCCC", "C---C", "C---C", "C---C", "CCCCC" },
-                { "CCCCC", "C---C", "C---C", "C---C", "CCCCC" },
-                { "CCCCC", "C---C", "C---C", "C---C", "CCCCC" },
-                { "CCCCC", "C---C", "C---C", "C---C", "CCCCC" },
-                { "CCCCC", "C---C", "C---C", "C---C", "CCCCC" },
-                { "CCCCC", "CCCCC", "CCRCC", "CCCCC", "CCCCC" } })
+                { "       ", "  CCC  ", " CCCCC ", " CCRCC ", " CCCCC ", "  C~C  ", "       ", "   F   " },
+                { "       ", " MMMMM ", " M---M ", " M---M ", " M---M ", " MMMMM ", "       ", "   F   " },
+                { "  WWW  ", " W---W ", "S-----S", "S-----S", "S-----S", " S---S ", "  SSS  ", " FFFFF " },
+                { "       ", " MMMMM ", " M---M ", " M---M ", " M---M ", " MMMMM ", "       ", "   F   " },
+                { "       ", "       ", "  FFF  ", "  F-F  ", "  FFF  ", "       ", "       ", "   F   " },
+                { "       ", " MMMMM ", " M---M ", " M---M ", " M---M ", " MMMMM ", "       ", "   F   " },
+                { "  WWW  ", " W---W ", "S-----S", "S-----S", "S-----S", " S---S ", "  SSS  ", "   F   " },
+                { "       ", " MMMMM ", " M---M ", " M---M ", " M---M ", " MMMMM ", "       ", "   F   " },
+                { "       ", "       ", "  FFF  ", "  F-F  ", "  FFF  ", "       ", "       ", "   F   " },
+                { "       ", " MMMMM ", " M---M ", " M---M ", " M---M ", " MMMMM ", "       ", "   F   " },
+                { "  WWW  ", " W---W ", "S-----S", "S-----S", "S-----S", " S---S ", "  SSS  ", " FFFFF " },
+                { "       ", " MMMMM ", " M---M ", " M---M ", " M---M ", " MMMMM ", "       ", "   F   " },
+                { "       ", "  CCC  ", " CCCCC ", " CCRCC ", " CCCCC ", "  CCC  ", "       ", "   F   " } })
+
         // spotless:on
         .addElement(
             'C',
@@ -85,6 +94,10 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
                 .hint(2)
                 .exclusive()
                 .build())
+        .addElement('M', Casings.RadiantCavityShell.asElement())
+        .addElement('S', Casings.RadiantFocusingCoil.asElement())
+        .addElement('F', Casings.RadiantSupportFrame.asElement())
+        .addElement('W', Casings.RadiantViewportGlass.asElement())
         .build();
 
     private final List<MTEHatchRadiantReceptor> receptors = new ArrayList<>();
@@ -191,7 +204,7 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
 
     @Override
     public void checkMachine(IGregTechTileEntity baseMetaTileEntity, ItemStack stack, List<StructureError> errors) {
-        if (!checkPiece(STRUCTURE_PIECE_MAIN, RADIUS, HEIGHT - 1, 0, errors)) return;
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, RADIUS, CONTROLLER_OFFSET, 0, errors)) return;
         checkHatchExact(errors, Energy, 1);
         if (receptors.size() != 1) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.need_exactly_one_radiant_receptor"));
@@ -207,7 +220,7 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, RADIUS, HEIGHT - 1, 0);
+        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, RADIUS, CONTROLLER_OFFSET, 0);
     }
 
     @Override
@@ -217,7 +230,7 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
             STRUCTURE_PIECE_MAIN,
             stackSize,
             RADIUS,
-            HEIGHT - 1,
+            CONTROLLER_OFFSET,
             0,
             elementBudget,
             env,
@@ -239,9 +252,13 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
                     RadiantCharge.FILL_TIME / 20))
             .addInfo(StatCollector.translateToLocal("gt.blockmachines.radiant.chamber.tooltip.3"))
             .addInfo(StatCollector.translateToLocal("gt.blockmachines.radiant.chamber.tooltip.4"))
-            .beginStructureBlock(5, 5, 7, true)
+            .beginStructureBlock(2 * RADIUS + 1, HEIGHT, DEPTH, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
-            .addCasing("126", CASING.getLocalizedName(), false)
+            .addCasing("38", CASING.getLocalizedName(), false)
+            .addCasing("96", Casings.RadiantCavityShell.getLocalizedName(), false)
+            .addCasing("33", Casings.RadiantFocusingCoil.getLocalizedName(), false)
+            .addCasing("37", Casings.RadiantSupportFrame.getLocalizedName(), false)
+            .addCasing("15", Casings.RadiantViewportGlass.getLocalizedName(), false)
             .addMiscHatch(
                 "1",
                 StatCollector.translateToLocal("gt.blockmachines.radiant.hatch.receptor.name"),

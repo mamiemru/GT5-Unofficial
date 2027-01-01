@@ -65,9 +65,9 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final Casings CASING = Casings.RadiantNaquadahAlloyCasing;
     /** Distance between the controller, in the bottom center of the front, and the sides. */
-    private static final int RADIUS = 3;
-    private static final int HEIGHT = 7;
-    private static final int DEPTH = 7;
+    private static final int RADIUS = 5;
+    private static final int HEIGHT = 12;
+    private static final int DEPTH = 15;
     private static final int READY_CHECK_INTERVAL = 10;
     private static final ShutDownReason WRONG_DELIVERY = SimpleShutDownReason.ofCritical("wrong_radiant_delivery");
 
@@ -77,13 +77,21 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
         .addShape(
             STRUCTURE_PIECE_MAIN,
             new String[][] {
-                { "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCC~CCC" },
-                { "CCCCCCC", "C-----C", "C-----C", "C-----C", "C-----C", "C-----C", "CCCCCCC" },
-                { "CCCCCCC", "C-----C", "C-----C", "C-----C", "C-----C", "C-----C", "CCCCCCC" },
-                { "CCCCCCC", "C-----C", "C-----C", "C-----C", "C-----C", "C-----C", "CCCCCCC" },
-                { "CCCCCCC", "C-----C", "C-----C", "C-----C", "C-----C", "C-----C", "CCCCCCC" },
-                { "CCCCCCC", "C-----C", "C-----C", "C-----C", "C-----C", "C-----C", "CCCCCCC" },
-                { "CCCCCCC", "CCCCCCC", "CCIIICC", "CCIIICC", "CCIIICC", "CCCCCCC", "CCCCCCC" } })
+                { "           ", "           ", "    CCC    ", "   CCCCC   ", "  CCCCCCC  ", "  CCCCCCC  ", "  CCCCCCC  ", "   CCCCC   ", "    CCC    ", "           ", "           ", "     ~     " },
+                { "           ", "    CCC    ", "   CCCCC   ", "  CCC-CCC  ", " CCC---CCC ", " CC-----CC ", " CCC---CCC ", "  CCC-CCC  ", "   CCCCC   ", "    CCC    ", "           ", "     F     " },
+                { "    SSS    ", "  SSSSSSS  ", " SSS---SSS ", " SS-----SS ", "SS-------SS", "SS-------SS", "SS-------SS", " SS-----SS ", " SSS---SSS ", "  SSSSSSS  ", "    SSS    ", "     F     " },
+                { "    WWW    ", "  CC---CC  ", " CGG---GGC ", " CG-----GC ", "CG-------GC", "CG-------GC", "CG-------GC", " CG-----GC ", " CGG---GGC ", "  CCGGGCC  ", " FF CCC FF ", " FFFFFFFFF " },
+                { "    WWW    ", "  CC---CC  ", " CGG---GGC ", " CG-----GC ", "CG-------GC", "CG-------GC", "CG-------GC", " CG-----GC ", " CGG---GGC ", "  CCGGGCC  ", "    CCC    ", "     F     " },
+                { "    SSS    ", "  SSGGGSS  ", " SGG---GGS ", " SG-----GS ", "SG-------GS", "SG-------GS", "SG-------GS", " SG-----GS ", " SGG---GGS ", "  SSGGGSS  ", "    SSS    ", "     F     " },
+                { "    WWW    ", "  CC---CC  ", " CGG---GGC ", " CG-----GC ", "CG-------GC", "CG-------GC", "CG-------GC", " CG-----GC ", " CGG---GGC ", "  CCGGGCC  ", "    CCC    ", "     F     " },
+                { "    WWW    ", "  CC---CC  ", " CGG---GGC ", " CG-----GC ", "CG-------GC", "CG-------GC", "CG-------GC", " CG-----GC ", " CGG---GGC ", "  CCGGGCC  ", "    CCC    ", "     F     " },
+                { "    WWW    ", "  CC---CC  ", " CGG---GGC ", " CG-----GC ", "CG-------GC", "CG-------GC", "CG-------GC", " CG-----GC ", " CGG---GGC ", "  CCGGGCC  ", "    CCC    ", "     F     " },
+                { "    SSS    ", "  SSGGGSS  ", " SGG---GGS ", " SG-----GS ", "SG-------GS", "SG-------GS", "SG-------GS", " SG-----GS ", " SGG---GGS ", "  SSGGGSS  ", "    SSS    ", "     F     " },
+                { "    WWW    ", "  CC---CC  ", " CGG---GGC ", " CG-----GC ", "CG-------GC", "CG-------GC", "CG-------GC", " CG-----GC ", " CGG---GGC ", "  CCGGGCC  ", "    CCC    ", "     F     " },
+                { "    WWW    ", "  CC---CC  ", " CGG---GGC ", " CG-----GC ", "CG-------GC", "CG-------GC", "CG-------GC", " CG-----GC ", " CGG---GGC ", "  CCGGGCC  ", " FF CCC FF ", " FFFFFFFFF " },
+                { "    SSS    ", "  SSSSSSS  ", " SSS---SSS ", " SS-----SS ", "SS-------SS", "SS-------SS", "SS-------SS", " SS-----SS ", " SSS---SSS ", "  SSSSSSS  ", "    SSS    ", "           " },
+                { "           ", "    CCC    ", "   CCCCC   ", "  CCC-CCC  ", " CCC---CCC ", " CC-----CC ", " CCC---CCC ", "  CCC-CCC  ", "   CCCCC   ", "    CCC    ", "           ", "           " },
+                { "           ", "           ", "    CCC    ", "   CCCCC   ", "  CCIIICC  ", "  CCIIICC  ", "  CCIIICC  ", "   CCCCC   ", "    CCC    ", "           ", "           ", "           " } })
         // spotless:on
         .addElement(
             'C',
@@ -105,6 +113,10 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
                 .casingIndex(CASING.getTextureId())
                 .hint(2)
                 .buildAndChain(CASING.asElement()))
+        .addElement('S', Casings.RadiantFocusingCoil.asElement())
+        .addElement('G', Casings.RadiantHohlraumLining.asElement())
+        .addElement('F', Casings.RadiantSupportFrame.asElement())
+        .addElement('W', Casings.RadiantViewportGlass.asElement())
         .build();
 
     private final List<MTEHatchRadiantIntake> intakes = new ArrayList<>();
@@ -293,9 +305,13 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
                 "gt.blockmachines.radiant.forge.tooltip.overclock",
                 RadiantOverclock.BASE_PARALLEL,
                 RadiantOverclock.MIN_DURATION / 20))
-            .beginStructureBlock(7, 7, 7, true)
+            .beginStructureBlock(2 * RADIUS + 1, HEIGHT, DEPTH, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
-            .addCasing("0-211", CASING.getLocalizedName(), false)
+            .addCasing("0-337", CASING.getLocalizedName(), false)
+            .addCasing("160", Casings.RadiantFocusingCoil.getLocalizedName(), false)
+            .addCasing("195", Casings.RadiantHohlraumLining.getLocalizedName(), false)
+            .addCasing("35", Casings.RadiantSupportFrame.getLocalizedName(), false)
+            .addCasing("21", Casings.RadiantViewportGlass.getLocalizedName(), false)
             .addMiscHatch(
                 "1-9",
                 StatCollector.translateToLocal("gt.blockmachines.radiant.hatch.intake.name"),

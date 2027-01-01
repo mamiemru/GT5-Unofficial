@@ -647,6 +647,19 @@ public enum Casings implements ICasing {
     ReinforcedGlass
         (() -> GregTechAPI.sBlockGlass1, 10, -1),
 
+    // Radiant multiblocks
+
+    RadiantHohlraumLining
+        (() -> GregTechAPI.sBlockRadiantCasings, 0, -1),
+    RadiantFocusingCoil
+        (() -> GregTechAPI.sBlockRadiantCasings, 1, -1),
+    RadiantSupportFrame
+        (() -> GregTechAPI.sBlockRadiantCasings, 2, -1),
+    RadiantCavityShell
+        (() -> GregTechAPI.sBlockRadiantCasings, 3, -1),
+    RadiantViewportGlass
+        (() -> GregTechAPI.sBlockRadiantGlass, 0, -1),
+
     // Fences
 
     IronFence

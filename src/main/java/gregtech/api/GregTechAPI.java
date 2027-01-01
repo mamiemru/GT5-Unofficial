@@ -185,6 +185,7 @@ public class GregTechAPI {
     public static Block sBlockGlass1;
     public static Block sBlockTintedGlass;
     public static Block sBlockRadiantConduit, sBlockRadiantConduitColored;
+    public static Block sBlockRadiantCasings, sBlockRadiantGlass;
     public static Block sLaserRender;
     public static Block sWormholeRender;
     public static Block sBlackholeRender;

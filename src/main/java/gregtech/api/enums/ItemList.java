@@ -2836,6 +2836,11 @@ public enum ItemList implements IItemContainer {
     Hatch_Confluence_Trigger,
     Hatch_Radiant_Sensor,
     Radiant_Conduit,
+    Casing_Radiant_Lining,
+    Casing_Radiant_Coil,
+    Casing_Radiant_Frame,
+    Casing_Radiant_Cavity,
+    Radiant_Glass,
 
     StableBaryonContainmentUnit,
     StableLeptonContainmentUnit,
