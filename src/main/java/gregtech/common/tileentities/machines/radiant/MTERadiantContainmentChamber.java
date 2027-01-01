@@ -366,6 +366,12 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
         return radiance;
     }
 
+    /** Voids the stored charge, the chamber then fills again with the beam it receives. */
+    public void dumpCharge() {
+        charge.clear();
+        markDirty();
+    }
+
     /** Purely informative, the forge does its own check when it needs the charge. */
     public RadiantConduitPath.Status getLinkStatus() {
         final IGregTechTileEntity base = getBaseMetaTileEntity();

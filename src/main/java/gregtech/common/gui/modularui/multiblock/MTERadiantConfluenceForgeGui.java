@@ -1,5 +1,7 @@
 package gregtech.common.gui.modularui.multiblock;
 
+import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
@@ -7,12 +9,17 @@ import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
+import com.cleanroommc.modularui.network.NetworkUtils;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
+import com.cleanroommc.modularui.value.sync.InteractionSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.value.sync.StringSyncValue;
+import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
+import com.cleanroommc.modularui.widgets.layout.Flow;
 
+import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.widget.RadiantChecklistDrawable;
 import gregtech.common.tileentities.machines.radiant.MTERadiantConfluenceForge;
@@ -70,6 +77,21 @@ public class MTERadiantConfluenceForgeGui extends MTEMultiBlockBaseGui<MTERadian
         // the reason of the shutdown is already displayed above
         addChecklist(list, hasFailed, failed);
         return list;
+    }
+
+    @Override
+    protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
+        final InteractionSyncHandler dump = new InteractionSyncHandler()
+            .setOnMousePressed(mouse -> { if (!NetworkUtils.isClient()) multiblock.dumpRecipe(); });
+        return super.createRightPanelGapRow(parent, syncManager).child(
+            new ButtonWidget<>().marginLeft(4)
+                .syncHandler(dump)
+                .overlay(GTGuiTextures.TT_OVERLAY_BUTTON_TRASH_CAN)
+                .tooltipBuilder(tooltip -> {
+                    tooltip.addLine(IKey.lang("GT5U.gui.button.radiant.dump_recipe"));
+                    tooltip.addLine(IKey.lang("GT5U.gui.button.radiant.dump_recipe.info"));
+                })
+                .tooltipShowUpTimer(TOOLTIP_DELAY));
     }
 
     private static void addChecklist(ListWidget<IWidget, ?> list, BooleanSupplier visible,

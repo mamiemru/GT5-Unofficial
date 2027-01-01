@@ -39,6 +39,13 @@ class RadiantBeamsTest {
     }
 
     @Test
+    void twoFixedTypesCanHaveARandomBeam() {
+        final RadiantBeams beams = RadiantBeams.withRandom(RadiantDemand.of(48, 2, 39, 2), 3, 9, 15);
+        assertEquals(5, beams.countCharges());
+        assertEquals(7, beams.countChambers());
+    }
+
+    @Test
     void randomBeamAddsOneCharge() {
         assertEquals(RadiantDemand.ofCharges(40, 40, 40, 40, 7), FIXED.plusCharge(7));
         assertEquals(
@@ -54,6 +61,6 @@ class RadiantBeamsTest {
         assertThrows(IllegalArgumentException.class, () -> RadiantBeams.withRandom(FIXED, 1, 2, 3, 4));
         assertThrows(IllegalArgumentException.class, () -> RadiantBeams.withRandom(FIXED, 0, 1));
         assertThrows(IllegalArgumentException.class, () -> RadiantBeams.withRandom(FIXED, 15, 16));
-        assertThrows(IllegalArgumentException.class, () -> RadiantBeams.withRandom(RadiantDemand.of(6, 1, 5, 1), 1, 2));
+        assertThrows(IllegalArgumentException.class, () -> RadiantBeams.withRandom(RadiantDemand.of(6, 4, 5, 2), 1, 2));
     }
 }

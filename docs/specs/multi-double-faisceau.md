@@ -1,6 +1,6 @@
 # Spec : Radiant Confluence Forge
 
-- **Statut** : brouillon v0.53
+- **Statut** : brouillon v0.57
 - **Branche** : `prototype`
 - **Nom** : **Radiant Confluence Forge** (« le multi » dans ce document)
 
@@ -183,6 +183,9 @@ Ils agissent sur les faisceaux libres.
 
 **État de la liaison, affiché par la chambre**
 
+- **[Décidé]** Un bouton de la chambre jette la charge stockée. Elle se remplit à nouveau si un faisceau entre encore.
+- **[Décidé]** Un bouton du multi jette la recette en cours. **[Codé]** Les ingrédients sont perdus et le
+  multi s'éteint, mais les chambres gardent leurs charges.
 - **[Décidé]** L'interface de la chambre indique si elle est bien reliée au multi. Sinon, elle affiche une erreur :
   - « Chamber too far » si la ligne dépasse 64 câbles ;
   - « Chamber not connected » dans tous les autres cas (câble absent ou coupé, embranchement, mauvaise couleur, câble non
@@ -222,8 +225,8 @@ où le multi lit les chambres.
 
 Neuf connecteurs câblés de façon fixe suffisent toujours pour une recette donnée, d'après les limites de 6.2 et 6.3 :
 
-- deux faisceaux fixes : 6 chambres au plus ;
-- un faisceau fixe et un aléatoire : 4 + 3 variations = 7 chambres au plus.
+- des faisceaux fixes seuls : 6 chambres au plus ;
+- des faisceaux fixes et un aléatoire : 5 + 3 variations = 8 chambres au plus.
 
 Le recâblage sert à enchaîner plusieurs recettes différentes sur un même multi, ou à garder des chambres de réserve.
 
@@ -265,13 +268,13 @@ Les faisceaux entrent par l'arrière. L'inspiration est Pike et al., « A photon
 Une recette contient :
 
 - des items et/ou des fluides en entrée, et des items et/ou des fluides en sortie ;
-- un ou deux types de faisceau, **A** et **B**, chacun avec une valeur exacte et une quantité de charges. A est toujours
-  fixe ; B est fixe ou aléatoire (voir 6.3) ;
+- un ou plusieurs faisceaux fixes, chacun avec une valeur exacte et une quantité de charges, et un faisceau aléatoire éventuel
+  en plus (voir 6.3) ;
 - une durée et un coût en EU/t.
 
 | | Faisceau fixe | Faisceau aléatoire |
 |---|---|---|
-| Nombre par recette | 1 ou 2 | 0 ou 1 [Décidé] |
+| Valeurs différentes par recette | 1 à 6, dans la limite des charges | 0 ou 1 [Décidé] |
 | Valeur | 1 à 50 [Décidé] | 1 à 15 (limite du signal redstone) |
 | Quantité de charges | 1 à 4 [Décidé] | toujours 1 [Décidé] |
 
@@ -293,25 +296,32 @@ fois, il faut **une chambre par charge** : ici une chambre « 6 » et deux chamb
 
 **[Décidé]** La difficulté des faisceaux monte avec le tier :
 
-- **UHV** : 2 charges, sans aléatoire.
-- **UEV** : 3 à 6 charges, sans aléatoire, avec des valeurs à composer.
-- **UIV** : premier faisceau aléatoire.
-- **UMV** : valeurs à composer et faisceau aléatoire ensemble.
+| Tier | Charges livrées | Chambres | Faisceaux |
+|---|---|---|---|
+| UHV | 2 | 2 | deux valeurs différentes |
+| UEV | 3 | 3 | deux valeurs à composer |
+| UIV | 4 | 5 | deux ou trois valeurs fixes et un aléatoire à 2 valeurs |
+| UMV | 6 | 8 | quatre ou cinq valeurs fixes et un aléatoire à 3 valeurs proches |
+
+- **[Décidé]** Le nombre de chambres monte à chaque tier.
+- **[Décidé]** En UMV, les valeurs aléatoires sont proches : le joueur doit lire le signal au niveau près.
+- **[Codé]** Deux recettes d'un même item n'ont jamais de valeur en commun.
+- **[Décidé]** En UMV, les valeurs fixes sont longues à fabriquer, et la plupart coûtent moins de machines avec un diviseur.
 
 | Sortie | Tier | Entrée principale | Quantité | Faisceaux |
 |---|---|---|---|---|
 | Raw Exposed Optical Chip | UEV | 8 wafers | 144 | 16 × 2, 10 × 1 |
-| Optical CPU Containment Housing | UEV | 8 circuit boards | 12 | 20 × 2, 16 × 2 |
-| Optical CPU Containment Housing | UIV | 16 circuit boards | 28 | 28 × 3, aléatoire 3, 7 ou 10 |
-| Optical CPU Containment Housing | UMV | 16 circuit boards | 32 | 45 × 4, aléatoire 5, 9 ou 14 |
-| Optically Perfected CPU | UHV | 4 puces, 4 boîtiers | 5 | 7 × 2 |
-| Optically Perfected CPU | UEV | 8 puces, 8 boîtiers | 12 | 23 × 3, 14 × 2 |
-| Optically Perfected CPU | UIV | 16 puces, 16 boîtiers | 28 | 32 × 4, aléatoire 3, 6 ou 10 |
-| Optically Perfected CPU | UMV | 16 puces, 16 boîtiers | 32 | 39 × 4, aléatoire 3, 9 ou 14 |
+| Optical CPU Containment Housing | UEV | 8 circuit boards | 12 | 20 × 2, 13 × 1 |
+| Optical CPU Containment Housing | UIV | 16 circuit boards | 28 | 28 × 2, 16 × 1, aléatoire 3 ou 10 |
+| Optical CPU Containment Housing | UMV | 16 circuit boards | 32 | 47, 44, 40, 36, 24, aléatoire 11, 12 ou 14 |
+| Optically Perfected CPU | UHV | 4 puces, 4 boîtiers | 5 | 10 × 1, 7 × 1 |
+| Optically Perfected CPU | UEV | 8 puces, 8 boîtiers | 12 | 23 × 2, 14 × 1 |
+| Optically Perfected CPU | UIV | 16 puces, 16 boîtiers | 28 | 32, 27, 20, aléatoire 5 ou 13 |
+| Optically Perfected CPU | UMV | 16 puces, 16 boîtiers | 32 | 49, 46, 43, 37, 30, aléatoire 8, 9 ou 11 |
 | Optically Compatible Memory | UHV | 4 mémoires | 10 | 7 × 1, 3 × 1 |
-| Optically Compatible Memory | UEV | 8 mémoires | 24 | 26 × 3, 17 × 3 |
-| Optically Compatible Memory | UIV | 16 mémoires | 56 | 38 × 4, aléatoire 3, 7 ou 13 |
-| Optically Compatible Memory | UMV | 16 mémoires | 64 | 35 × 4, aléatoire 5, 7 ou 13 |
+| Optically Compatible Memory | UEV | 8 mémoires | 24 | 26 × 2, 17 × 1 |
+| Optically Compatible Memory | UIV | 16 mémoires | 56 | 38, 31, 28, aléatoire 4 ou 10 |
+| Optically Compatible Memory | UMV | 16 mémoires | 64 | 46, 42, 34 × 2, 21, aléatoire 12, 13 ou 15 |
 
 - **[Décidé]** Les puces n'ont qu'une recette, en UEV. Un multi plus avancé peut la lancer plus vite.
 - **[Décidé]** Pas de circuit programmable : les matériaux des boîtiers montent à chaque tier et distinguent les recettes.

@@ -30,8 +30,8 @@ public final class RadiantBeams {
 
     /** @param variations every radiance the random beam can have, all equally likely */
     public static RadiantBeams withRandom(RadiantDemand fixed, int... variations) {
-        if (fixed.countTypes() != 1) {
-            throw new IllegalArgumentException("Only one fixed beam is possible next to a random one");
+        if (fixed.toArray().length >= RadiantDemand.MAX_CHARGES) {
+            throw new IllegalArgumentException("No charge left for the random beam");
         }
         final int[] sorted = Arrays.stream(variations)
             .sorted()

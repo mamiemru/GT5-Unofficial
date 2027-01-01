@@ -74,6 +74,8 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
     private static final int READY_CHECK_INTERVAL = 10;
     private static final ShutDownReason WRONG_DELIVERY = SimpleShutDownReason.ofCritical("wrong_radiant_delivery");
 
+    private static final ShutDownReason RECIPE_DUMPED = SimpleShutDownReason.ofNormal("radiant_recipe_dumped");
+
     private static final CheckRecipeResult TIER_TOO_LOW = SimpleCheckRecipeResult.ofFailure("radiant_tier_too_low");
 
     private static final IStructureDefinition<MTERadiantConfluenceForge> STRUCTURE_DEFINITION = StructureDefinition
@@ -487,6 +489,17 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
     public void stopMachine(@NotNull ShutDownReason reason) {
         awaited = null;
         super.stopMachine(reason);
+    }
+
+    /**
+     * Voids the current recipe with its ingredients. The forge turns off instead of consuming the same ones again, and
+     * the
+     * charges stay in their chambers.
+     */
+    public void dumpRecipe() {
+        if (mMaxProgresstime <= 0) return;
+        stopMachine(RECIPE_DUMPED);
+        markDirty();
     }
 
     /** @return ordinal of the {@link RadiantTier}, -1 if the forge isn't formed */

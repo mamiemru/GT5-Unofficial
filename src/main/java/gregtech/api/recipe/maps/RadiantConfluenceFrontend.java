@@ -15,6 +15,9 @@ import gregtech.nei.RecipeDisplayInfo;
 /** Shows one tile per chamber that has to be open to run the recipe. */
 public class RadiantConfluenceFrontend extends RecipeMapFrontend {
 
+    /** The random beam goes to its own line after more fixed ones */
+    private static final int MAX_BEAMS_BEFORE_RANDOM = 4;
+
     public RadiantConfluenceFrontend(BasicUIPropertiesBuilder uiPropertiesBuilder,
         NEIRecipePropertiesBuilder neiPropertiesBuilder) {
         super(uiPropertiesBuilder, neiPropertiesBuilder);
@@ -36,6 +39,12 @@ public class RadiantConfluenceFrontend extends RecipeMapFrontend {
         final int y = recipeInfo.reserveSpace(RadiantTileRenderer.HEIGHT + 2);
         int x = 5;
         for (int radiance : beams.getFixedCharges()) x = RadiantTileRenderer.drawBeam(radiance, x, y);
-        if (beams.hasRandom()) RadiantTileRenderer.drawRandomBeam(beams.getVariationsText(), x, y);
+        if (!beams.hasRandom()) return;
+        if (beams.getFixedCharges().length <= MAX_BEAMS_BEFORE_RANDOM) {
+            RadiantTileRenderer.drawRandomBeam(beams.getVariationsText(), x, y);
+        } else {
+            RadiantTileRenderer
+                .drawRandomBeam(beams.getVariationsText(), 5, recipeInfo.reserveSpace(RadiantTileRenderer.HEIGHT + 2));
+        }
     }
 }

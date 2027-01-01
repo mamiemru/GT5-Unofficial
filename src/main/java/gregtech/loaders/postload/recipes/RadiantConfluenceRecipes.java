@@ -30,8 +30,9 @@ import tectech.thing.CustomItemList;
  * 25% at UHV, 50% at UEV, 75% at UIV and 100% at UMV. Higher tiers use higher tier materials, which also
  * tells the recipes apart. UXV has no recipes, its forge runs the others faster.
  * <p>
- * UHV needs two beams, UEV up to six made from several sources, and a random beam joins them from UIV on, with values
- * further apart at each tier.
+ * UHV asks for two charges, UEV three, UIV four and UMV six. One of them is random from UIV on, between values that are
+ * close to each other at UMV. The recipes of an item never share a radiance, and those of UMV are the longest to make,
+ * cheaper with splitters than with combiners alone.
  */
 public class RadiantConfluenceRecipes implements Runnable {
 
@@ -59,7 +60,7 @@ public class RadiantConfluenceRecipes implements Runnable {
     private static void containmentHousings() {
         addRecipe(
             RadiantTier.UEV,
-            RadiantBeams.fixed(RadiantDemand.of(20, 2, 16, 2)),
+            RadiantBeams.fixed(RadiantDemand.of(20, 2, 13, 1)),
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemList.Circuit_Board_Optical.get(8),
@@ -71,7 +72,7 @@ public class RadiantConfluenceRecipes implements Runnable {
                 .itemOutputs(ItemList.Optical_Cpu_Containment_Housing.get(12)));
         addRecipe(
             RadiantTier.UIV,
-            RadiantBeams.withRandom(RadiantDemand.of(28, 3), 3, 7, 10),
+            RadiantBeams.withRandom(RadiantDemand.of(28, 2, 16, 1), 3, 10),
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemList.Circuit_Board_Optical.get(16),
@@ -83,7 +84,7 @@ public class RadiantConfluenceRecipes implements Runnable {
                 .itemOutputs(ItemList.Optical_Cpu_Containment_Housing.get(28)));
         addRecipe(
             RadiantTier.UMV,
-            RadiantBeams.withRandom(RadiantDemand.of(45, 4), 5, 9, 14),
+            RadiantBeams.withRandom(RadiantDemand.ofEach(47, 44, 40, 36, 24), 11, 12, 14),
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemList.Circuit_Board_Optical.get(16),
@@ -98,7 +99,7 @@ public class RadiantConfluenceRecipes implements Runnable {
     private static void perfectedCpus() {
         addRecipe(
             RadiantTier.UHV,
-            RadiantBeams.fixed(RadiantDemand.of(7, 2)),
+            RadiantBeams.fixed(RadiantDemand.of(10, 1, 7, 1)),
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemList.Circuit_Chip_Optical.get(4),
@@ -113,7 +114,7 @@ public class RadiantConfluenceRecipes implements Runnable {
                 .fluidInputs(solder(8)));
         addRecipe(
             RadiantTier.UEV,
-            RadiantBeams.fixed(RadiantDemand.of(23, 3, 14, 2)),
+            RadiantBeams.fixed(RadiantDemand.of(23, 2, 14, 1)),
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemList.Circuit_Chip_Optical.get(8),
@@ -128,7 +129,7 @@ public class RadiantConfluenceRecipes implements Runnable {
                 .fluidInputs(solder(8)));
         addRecipe(
             RadiantTier.UIV,
-            RadiantBeams.withRandom(RadiantDemand.of(32, 4), 3, 6, 10),
+            RadiantBeams.withRandom(RadiantDemand.ofEach(32, 27, 20), 5, 13),
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemList.Circuit_Chip_Optical.get(16),
@@ -143,7 +144,7 @@ public class RadiantConfluenceRecipes implements Runnable {
                 .fluidInputs(solder(8)));
         addRecipe(
             RadiantTier.UMV,
-            RadiantBeams.withRandom(RadiantDemand.of(39, 4), 3, 9, 14),
+            RadiantBeams.withRandom(RadiantDemand.ofEach(49, 46, 43, 37, 30), 8, 9, 11),
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemList.Circuit_Chip_Optical.get(16),
@@ -176,7 +177,7 @@ public class RadiantConfluenceRecipes implements Runnable {
                 .fluidInputs(solder(8)));
         addRecipe(
             RadiantTier.UEV,
-            RadiantBeams.fixed(RadiantDemand.of(26, 3, 17, 3)),
+            RadiantBeams.fixed(RadiantDemand.of(26, 2, 17, 1)),
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     getModItem(OpenComputers.ID, "item", 8, 39),
@@ -188,7 +189,7 @@ public class RadiantConfluenceRecipes implements Runnable {
                 .fluidInputs(solder(8)));
         addRecipe(
             RadiantTier.UIV,
-            RadiantBeams.withRandom(RadiantDemand.of(38, 4), 3, 7, 13),
+            RadiantBeams.withRandom(RadiantDemand.ofEach(38, 31, 28), 4, 10),
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     getModItem(OpenComputers.ID, "item", 16, 39),
@@ -200,7 +201,7 @@ public class RadiantConfluenceRecipes implements Runnable {
                 .fluidInputs(solder(8)));
         addRecipe(
             RadiantTier.UMV,
-            RadiantBeams.withRandom(RadiantDemand.of(35, 4), 5, 7, 13),
+            RadiantBeams.withRandom(RadiantDemand.ofEach(46, 42, 34, 34, 21), 12, 13, 15),
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     getModItem(OpenComputers.ID, "item", 16, 39),

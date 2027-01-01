@@ -1,17 +1,24 @@
 package gregtech.common.gui.modularui.multiblock;
 
+import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+
 import java.util.function.Supplier;
 
 import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
+import com.cleanroommc.modularui.network.NetworkUtils;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
+import com.cleanroommc.modularui.value.sync.InteractionSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
+import com.cleanroommc.modularui.widgets.layout.Flow;
 
+import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.tileentities.machines.radiant.MTERadiantContainmentChamber;
 import gregtech.common.tileentities.machines.radiant.RadiantConduitPath;
@@ -53,6 +60,21 @@ public class MTERadiantContainmentChamberGui extends MTEMultiBlockBaseGui<MTERad
                 () -> StatCollector.translateToLocal(
                     open.getBoolValue() ? "GT5U.gui.text.radiant.open" : "GT5U.gui.text.radiant.closed")));
         return list;
+    }
+
+    @Override
+    protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
+        final InteractionSyncHandler dump = new InteractionSyncHandler()
+            .setOnMousePressed(mouse -> { if (!NetworkUtils.isClient()) multiblock.dumpCharge(); });
+        return super.createRightPanelGapRow(parent, syncManager).child(
+            new ButtonWidget<>().marginLeft(4)
+                .syncHandler(dump)
+                .overlay(GTGuiTextures.TT_OVERLAY_BUTTON_TRASH_CAN)
+                .tooltipBuilder(tooltip -> {
+                    tooltip.addLine(IKey.lang("GT5U.gui.button.radiant.dump_charge"));
+                    tooltip.addLine(IKey.lang("GT5U.gui.button.radiant.dump_charge.info"));
+                })
+                .tooltipShowUpTimer(TOOLTIP_DELAY));
     }
 
     private static String getChargeText(int charge, int fill) {

@@ -35,12 +35,30 @@ public final class RadiantDemand {
                 .toArray());
     }
 
+    /** Recipe asking for one charge of each radiance, which can be repeated. */
+    public static RadiantDemand ofEach(int... radiances) {
+        if (radiances.length < 1 || radiances.length > MAX_CHARGES) {
+            throw new IllegalArgumentException("Invalid amount of charges " + radiances.length);
+        }
+        for (int radiance : radiances) {
+            final int amount = (int) Arrays.stream(radiances)
+                .filter(other -> other == radiance)
+                .count();
+            checkLimits(radiance, amount);
+        }
+        return new RadiantDemand(radiances.clone());
+    }
+
     private static int[] repeat(int radiance, int amount) {
-        if (radiance < 1 || radiance > MAX_RADIANCE) throw new IllegalArgumentException("Invalid radiance " + radiance);
-        if (amount < 1 || amount > MAX_AMOUNT) throw new IllegalArgumentException("Invalid amount " + amount);
+        checkLimits(radiance, amount);
         final int[] charges = new int[amount];
         Arrays.fill(charges, radiance);
         return charges;
+    }
+
+    private static void checkLimits(int radiance, int amount) {
+        if (radiance < 1 || radiance > MAX_RADIANCE) throw new IllegalArgumentException("Invalid radiance " + radiance);
+        if (amount < 1 || amount > MAX_AMOUNT) throw new IllegalArgumentException("Invalid amount " + amount);
     }
 
     /** Any set of charges, without the limits that apply to recipes. */
@@ -57,13 +75,6 @@ public final class RadiantDemand {
 
     int[] toArray() {
         return charges.clone();
-    }
-
-    /** @return amount of different radiances */
-    int countTypes() {
-        return (int) Arrays.stream(charges)
-            .distinct()
-            .count();
     }
 
     @Override
