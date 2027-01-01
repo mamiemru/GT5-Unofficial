@@ -1821,10 +1821,11 @@ public final class RecipeMaps {
 
     public static final RecipeMap<RecipeMapBackend> radiantConfluenceRecipes = RecipeMapBuilder
         .of("gt.recipe.radiantconfluence", RecipeMapBackend::new)
-        .maxIO(4, 4, 4, 4)
+        .maxIO(9, 9, 4, 2)
         .minInputs(0, 0)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW)
         .frontend(RadiantConfluenceFrontend::new)
+        .neiHandlerInfo(builder -> builder.setHeight(152))
         .build();
 
     public static final RecipeMap<RecipeMapBackend> cauldronRecipe = RecipeMapBuilder

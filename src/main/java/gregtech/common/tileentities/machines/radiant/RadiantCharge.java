@@ -5,22 +5,22 @@ import net.minecraft.nbt.NBTTagCompound;
 /** Content of a containment chamber: either empty, filling up from a stable beam, or holding exactly one charge. */
 final class RadiantCharge {
 
-    /** How long a beam has to stay the same to fill the chamber, in ticks. */
-    static final int FILL_TIME = 100;
-
     private int radiance;
     private int fillRadiance;
     private int fillTicks;
 
-    /** @param beam radiance of the beam entering the chamber, 0 if there is none */
-    void tick(int beam) {
+    /**
+     * @param beam     radiance of the beam entering the chamber, 0 if there is none
+     * @param fillTime how long the beam has to stay the same, in ticks
+     */
+    void tick(int beam, int fillTime) {
         if (radiance > 0) return;
         if (beam != fillRadiance) {
             fillRadiance = beam;
             fillTicks = 0;
         }
         if (beam <= 0) return;
-        if (++fillTicks >= FILL_TIME) {
+        if (++fillTicks >= fillTime) {
             clear();
             radiance = beam;
         }
@@ -37,8 +37,8 @@ final class RadiantCharge {
         return radiance;
     }
 
-    int getFillPercentage() {
-        return radiance > 0 ? 100 : fillTicks * 100 / FILL_TIME;
+    int getFillPercentage(int fillTime) {
+        return radiance > 0 ? 100 : Math.min(100, fillTicks * 100 / fillTime);
     }
 
     void save(NBTTagCompound nbt) {

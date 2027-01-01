@@ -651,14 +651,30 @@ public enum Casings implements ICasing {
 
     RadiantHohlraumLining
         (() -> GregTechAPI.sBlockRadiantCasings, 0, -1),
-    RadiantFocusingCoil
+    RadiantFocusingCoilUHV
         (() -> GregTechAPI.sBlockRadiantCasings, 1, -1),
     RadiantSupportFrame
         (() -> GregTechAPI.sBlockRadiantCasings, 2, -1),
-    RadiantCavityShell
+    RadiantCavityShellUHV
         (() -> GregTechAPI.sBlockRadiantCasings, 3, -1),
     RadiantViewportGlass
         (() -> GregTechAPI.sBlockRadiantGlass, 0, -1),
+    RadiantFocusingCoilUEV
+        (() -> GregTechAPI.sBlockRadiantCasings, 4, -1),
+    RadiantFocusingCoilUIV
+        (() -> GregTechAPI.sBlockRadiantCasings, 5, -1),
+    RadiantFocusingCoilUMV
+        (() -> GregTechAPI.sBlockRadiantCasings, 6, -1),
+    RadiantCavityShellUEV
+        (() -> GregTechAPI.sBlockRadiantCasings, 7, -1),
+    RadiantCavityShellUIV
+        (() -> GregTechAPI.sBlockRadiantCasings, 8, -1),
+    RadiantCavityShellUMV
+        (() -> GregTechAPI.sBlockRadiantCasings, 9, -1),
+    RadiantFocusingCoilUXV
+        (() -> GregTechAPI.sBlockRadiantCasings, 10, -1),
+    RadiantCavityShellUXV
+        (() -> GregTechAPI.sBlockRadiantCasings, 11, -1),
 
     // Fences
 

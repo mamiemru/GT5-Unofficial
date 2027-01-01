@@ -32,6 +32,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.casing.Casings;
+import gregtech.api.enums.GTValues;
 import gregtech.api.enums.HatchElement;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
@@ -43,6 +44,7 @@ import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
@@ -54,6 +56,7 @@ import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.SimpleShutDownReason;
 import gregtech.common.gui.modularui.multiblock.MTERadiantConfluenceForgeGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.misc.GTStructureChannels;
 
 /**
  * Starts a recipe by consuming its ingredients, then waits for the exact set of radiant charges it needs. The charges
@@ -70,6 +73,8 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
     private static final int DEPTH = 15;
     private static final int READY_CHECK_INTERVAL = 10;
     private static final ShutDownReason WRONG_DELIVERY = SimpleShutDownReason.ofCritical("wrong_radiant_delivery");
+
+    private static final CheckRecipeResult TIER_TOO_LOW = SimpleCheckRecipeResult.ofFailure("radiant_tier_too_low");
 
     private static final IStructureDefinition<MTERadiantConfluenceForge> STRUCTURE_DEFINITION = StructureDefinition
         .<MTERadiantConfluenceForge>builder()
@@ -113,7 +118,14 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
                 .casingIndex(CASING.getTextureId())
                 .hint(2)
                 .buildAndChain(CASING.asElement()))
-        .addElement('S', Casings.RadiantFocusingCoil.asElement())
+        .addElement(
+            'S',
+            GTStructureChannels.RADIANT_COIL.use(
+                RadiantStructures.ofTiered(
+                    RadiantTier::ofCoil,
+                    tier -> tier.coil,
+                    (forge, tier) -> forge.tier = tier,
+                    forge -> forge.tier)))
         .addElement('G', Casings.RadiantHohlraumLining.asElement())
         .addElement('F', Casings.RadiantSupportFrame.asElement())
         .addElement('W', Casings.RadiantViewportGlass.asElement())
@@ -123,6 +135,8 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
     private final List<MTEHatchConfluenceTrigger> triggers = new ArrayList<>();
     private final List<MTEHatchRadiantSensor> sensors = new ArrayList<>();
 
+    /** Null until the structure has been checked */
+    private RadiantTier tier;
     /** Charges needed by the recipe that is being started */
     private RadiantDemand recipeDemand;
     /** Charges the forge is waiting for, or null if it isn't paused */
@@ -251,6 +265,7 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
 
     @Override
     public void checkMachine(IGregTechTileEntity baseMetaTileEntity, ItemStack stack, List<StructureError> errors) {
+        tier = null;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, RADIUS, HEIGHT - 1, 0, errors)) return;
         if (InputBus.count(this) + InputHatch.count(this) == 0) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.need_any_input"));
@@ -261,6 +276,8 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
         if (Energy.count(this) + ExoticEnergy.count(this) == 0) {
             errors.add(StructureErrors.missingHatch(HatchElement.Energy));
         }
+        final StructureError energyError = RadiantStructures.checkEnergyTier(getExoticAndNormalEnergyHatchList(), tier);
+        if (energyError != null) errors.add(energyError);
         if (intakes.isEmpty()) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.need_radiant_intake"));
         }
@@ -297,7 +314,7 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
         final String anyCasing = StatCollector.translateToLocal("gt.blockmachines.radiant.chamber.tooltip.any_casing");
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.radiant.forge.machinetype"));
-        for (int i = 1; i <= 6; i++) {
+        for (int i = 1; i <= 9; i++) {
             tt.addInfo(StatCollector.translateToLocal("gt.blockmachines.radiant.forge.tooltip." + i));
         }
         tt.addInfo(
@@ -308,7 +325,7 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
             .beginStructureBlock(2 * RADIUS + 1, HEIGHT, DEPTH, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("0-337", CASING.getLocalizedName(), false)
-            .addCasing("160", Casings.RadiantFocusingCoil.getLocalizedName(), false)
+            .addCasing("160", Casings.RadiantFocusingCoilUHV.getLocalizedName(), false)
             .addCasing("195", Casings.RadiantHohlraumLining.getLocalizedName(), false)
             .addCasing("35", Casings.RadiantSupportFrame.getLocalizedName(), false)
             .addCasing("21", Casings.RadiantViewportGlass.getLocalizedName(), false)
@@ -330,6 +347,7 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
             .addInputAny("1+", anyCasing, 1)
             .addOutputAny("1+", anyCasing, 1)
             .addEnergyHatch("1+", anyCasing, 1)
+            .addSubChannelUsage(GTStructureChannels.RADIANT_COIL)
             .toolTipFinisher();
         return tt;
     }
@@ -356,11 +374,22 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
             @Nonnull
             @Override
             protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
+                final RadiantTier required = RadiantTier.ofRecipe(recipe.mEUt);
+                if (tier == null || required == null || tier.compareTo(required) < 0) return TIER_TOO_LOW;
+                setSpeedBonus(tier.durationModifier);
+                // easier recipes cost as much energy as those of the forge's own tier, and don't get more parallels
+                final long tierEUt = Math.max(recipe.mEUt, GTValues.VP[tier.voltage]);
+                final double tierCost = (double) tierEUt / recipe.mEUt;
+                setEuModifier(tierCost);
                 maxParallel = getTrueParallel();
                 // a lower limit was set by the player
                 if (maxParallel >= RadiantOverclock.BASE_PARALLEL) {
-                    maxParallel = RadiantOverclock
-                        .getMaxParallel(recipe.mDuration, recipe.mEUt, availableVoltage * availableAmperage);
+                    final int powered = RadiantOverclock
+                        .getMaxParallel(recipe.mDuration, tierEUt, availableVoltage * availableAmperage);
+                    // the cost depends on the parallels that really run
+                    final int supplied = (int) recipe.maxParallelCalculatedByInputs(powered, inputFluids, inputItems);
+                    maxParallel = Math.max(RadiantOverclock.BASE_PARALLEL, supplied);
+                    setEuModifier(tierCost * RadiantOverclock.getEUtModifier(maxParallel));
                 }
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
@@ -458,6 +487,11 @@ public class MTERadiantConfluenceForge extends MTEExtendedPowerMultiBlockBase<MT
     public void stopMachine(@NotNull ShutDownReason reason) {
         awaited = null;
         super.stopMachine(reason);
+    }
+
+    /** @return ordinal of the {@link RadiantTier}, -1 if the forge isn't formed */
+    public int getTierOrdinal() {
+        return mMachine && tier != null ? tier.ordinal() : -1;
     }
 
     /** @return charges the forge is waiting for, empty if it isn't waiting */

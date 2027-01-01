@@ -17,6 +17,7 @@ import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.widget.RadiantChecklistDrawable;
 import gregtech.common.tileentities.machines.radiant.MTERadiantConfluenceForge;
 import gregtech.common.tileentities.machines.radiant.RadiantChecklist;
+import gregtech.common.tileentities.machines.radiant.RadiantTier;
 
 public class MTERadiantConfluenceForgeGui extends MTEMultiBlockBaseGui<MTERadiantConfluenceForge> {
 
@@ -46,7 +47,11 @@ public class MTERadiantConfluenceForgeGui extends MTEMultiBlockBaseGui<MTERadian
         final BooleanSupplier hasFailed = () -> !failedDemand.getStringValue()
             .isEmpty();
 
+        final IntSyncValue tier = new IntSyncValue(multiblock::getTierOrdinal);
+        syncManager.syncValue("radiantTier", tier);
+
         final ListWidget<IWidget, ?> list = super.createTerminalTextWidget(syncManager, parent);
+        list.child(line(() -> tier.getIntValue() >= 0, () -> RadiantTier.getText(tier.getIntValue())));
         final Supplier<RadiantChecklist> checklist = () -> new RadiantChecklist(
             awaited.getStringValue(),
             ready.getStringValue(),

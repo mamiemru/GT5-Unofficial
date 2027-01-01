@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.radiant;
 
-import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TELEPORTER;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TELEPORTER_ACTIVE;
@@ -25,7 +24,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.VoltageIndex;
+import gregtech.api.enums.GTValues;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -41,6 +40,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.gui.modularui.multiblock.MTERadiantContainmentChamberGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.misc.GTStructureChannels;
 
 /**
  * Turns a stable free beam into a single sealed charge, which only survives as long as the chamber is running.
@@ -94,8 +94,16 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
                 .hint(2)
                 .exclusive()
                 .build())
-        .addElement('M', Casings.RadiantCavityShell.asElement())
-        .addElement('S', Casings.RadiantFocusingCoil.asElement())
+        .addElement(
+            'M',
+            GTStructureChannels.RADIANT_SHELL.use(
+                RadiantStructures.ofTiered(
+                    RadiantTier::ofShell,
+                    tier -> tier.shell,
+                    (chamber, tier) -> chamber.tier = tier,
+                    chamber -> chamber.tier)))
+        // only the shells set the tier, coils of any tier can be reused
+        .addElement('S', RadiantStructures.ofAnyCoil())
         .addElement('F', Casings.RadiantSupportFrame.asElement())
         .addElement('W', Casings.RadiantViewportGlass.asElement())
         .build();
@@ -103,6 +111,9 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
     private final List<MTEHatchRadiantReceptor> receptors = new ArrayList<>();
     private final List<MTEHatchRadiantRelease> releases = new ArrayList<>();
     private final RadiantCharge charge = new RadiantCharge();
+
+    /** Null until the structure has been checked */
+    private RadiantTier tier;
 
     private RadiantConduitPath.Status linkStatus = RadiantConduitPath.Status.NOT_CONNECTED;
     private long lastLinkCheck = Long.MIN_VALUE;
@@ -204,8 +215,11 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
 
     @Override
     public void checkMachine(IGregTechTileEntity baseMetaTileEntity, ItemStack stack, List<StructureError> errors) {
+        tier = null;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, RADIUS, CONTROLLER_OFFSET, 0, errors)) return;
         checkHatchExact(errors, Energy, 1);
+        final StructureError energyError = RadiantStructures.checkEnergyTier(getExoticAndNormalEnergyHatchList(), tier);
+        if (energyError != null) errors.add(energyError);
         if (receptors.size() != 1) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.need_exactly_one_radiant_receptor"));
         }
@@ -249,14 +263,18 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
             .addInfo(
                 StatCollector.translateToLocalFormatted(
                     "gt.blockmachines.radiant.chamber.tooltip.2",
-                    RadiantCharge.FILL_TIME / 20))
+                    RadiantTier.UHV.fillTime / 20,
+                    RadiantTier.UEV.fillTime / 20,
+                    RadiantTier.UIV.fillTime / 20,
+                    RadiantTier.UMV.fillTime / 20,
+                    RadiantTier.UXV.fillTime / 20))
             .addInfo(StatCollector.translateToLocal("gt.blockmachines.radiant.chamber.tooltip.3"))
             .addInfo(StatCollector.translateToLocal("gt.blockmachines.radiant.chamber.tooltip.4"))
             .beginStructureBlock(2 * RADIUS + 1, HEIGHT, DEPTH, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("38", CASING.getLocalizedName(), false)
-            .addCasing("96", Casings.RadiantCavityShell.getLocalizedName(), false)
-            .addCasing("33", Casings.RadiantFocusingCoil.getLocalizedName(), false)
+            .addCasing("96", Casings.RadiantCavityShellUHV.getLocalizedName(), false)
+            .addCasing("33", Casings.RadiantFocusingCoilUHV.getLocalizedName(), false)
             .addCasing("37", Casings.RadiantSupportFrame.getLocalizedName(), false)
             .addCasing("15", Casings.RadiantViewportGlass.getLocalizedName(), false)
             .addMiscHatch(
@@ -270,6 +288,7 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
                 radiantPosition,
                 2)
             .addEnergyHatch("1", anyCasing, 1)
+            .addSubChannelUsage(GTStructureChannels.RADIANT_SHELL)
             .toolTipFinisher();
         return tt;
     }
@@ -282,7 +301,7 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
     @Override
     public CheckRecipeResult checkProcessing() {
         mMaxProgresstime = CYCLE_TIME;
-        mEUt = (int) -V[VoltageIndex.ZPM];
+        mEUt = (int) -GTValues.VP[tier.voltage];
         mEfficiency = 10_000;
         mEfficiencyIncrease = 10_000;
         return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -296,10 +315,11 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
         super.onPostTick(baseMetaTileEntity, tick);
         // Nothing runs until the first structure check after loading, which must not count as being turned off
         if (!baseMetaTileEntity.isServerSide() || mStartUpCheck >= 0) return;
-        if (mMachine && mMaxProgresstime > 0 && !receptors.isEmpty()) {
+        if (mMachine && tier != null && mMaxProgresstime > 0 && !receptors.isEmpty()) {
             charge.tick(
                 receptors.get(0)
-                    .getRadiance());
+                    .getRadiance(),
+                tier.fillTime);
         } else {
             charge.clear();
         }
@@ -324,7 +344,12 @@ public class MTERadiantContainmentChamber extends MTEEnhancedMultiBlockBase<MTER
     }
 
     public int getFillPercentage() {
-        return charge.getFillPercentage();
+        return tier == null ? 0 : charge.getFillPercentage(tier.fillTime);
+    }
+
+    /** @return ordinal of the {@link RadiantTier}, -1 if the chamber isn't formed */
+    public int getTierOrdinal() {
+        return mMachine && tier != null ? tier.ordinal() : -1;
     }
 
     boolean isReleasedBy(MTEHatchRadiantRelease release) {

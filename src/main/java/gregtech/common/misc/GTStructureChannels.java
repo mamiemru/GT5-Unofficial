@@ -51,7 +51,9 @@ public enum GTStructureChannels implements IStructureChannels {
     MAGNETIC_CHASSIS("chassis", "Magnetic Chassis Tier"),
     COMPONENT_ASSEMBLYLINE_CASING("component_casing", "Component Assembly Line Casing Tier"),
     LES_ESSENTIA_CELL("essentia_cell", "Large Essentia Smeltery Essentia Diffusion Cell Tier"),
-    COKE_OVEN_CASING("coke_oven_casing", "Coke Oven Casing Tier");
+    COKE_OVEN_CASING("coke_oven_casing", "Coke Oven Casing Tier"),
+    RADIANT_COIL("radiant_coil", "Radiant Focusing Coil Tier"),
+    RADIANT_SHELL("radiant_shell", "Radiant Cavity Shell Tier");
     //
 
     private final String channel;

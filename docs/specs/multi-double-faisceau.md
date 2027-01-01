@@ -1,6 +1,6 @@
 # Spec : Radiant Confluence Forge
 
-- **Statut** : brouillon v0.43
+- **Statut** : brouillon v0.53
 - **Branche** : `prototype`
 - **Nom** : **Radiant Confluence Forge** (« le multi » dans ce document)
 
@@ -144,7 +144,7 @@ Ils agissent sur les faisceaux libres.
 - **[Décidé]** Forme de **cavité perlée** : trois cellules rondes en file, séparées par des cols étroits, de 7 × 8 × 13
   (largeur × hauteur × profondeur). L'inspiration est la cavité supraconductrice TESLA.
 - **[Proposé]** Les deux bouts sont en Radiant Naquadah Alloy Casing. Le reste reprend les bobines, le châssis et le verre du
-  multi, plus un bloc propre à la chambre : Radiant Cavity Shell, en niobium, fabriqué en UV.
+  multi, plus un bloc propre à la chambre : Radiant Cavity Shell, en niobium et neutronium cosmique en UHV, puis un métal par tier.
 - **[Proposé]** Animation à faire : les trois cellules s'allument une par une pendant le remplissage, dans la couleur de la
   charge.
 - **[Décidé]** Le contrôleur est dans le bout avant, en bas au centre, et non au sol : 2 blocs sous la hatch centrale.
@@ -152,8 +152,8 @@ Ils agissent sur les faisceaux libres.
 - **[Proposé]** Ces deux places sont le centre de la face avant et celui de la face arrière, une hatch sur chacune, dans
   l'ordre voulu par le joueur. L'energy hatch remplace n'importe quel casing des deux bouts.
 - **[Décidé]** Une chambre stocke **une seule charge**, donc une seule valeur. Elle est soit vide, soit pleine.
-- **[Proposé]** Une chambre vide se remplit après 5 secondes de faisceau stable, moins avec un meilleur tier (voir 6.7). Si la
-  valeur change pendant ce temps, le remplissage recommence.
+- **[Proposé]** Une chambre vide se remplit après 6 secondes de faisceau stable en UHV, moins avec un meilleur tier (voir 6.7).
+  Si la valeur change pendant ce temps, le remplissage recommence.
 - **[Proposé]** Une chambre pleine ignore le faisceau entrant. Une fois vidée, elle se remplit à nouveau toute seule.
 - **[Proposé]** Ouvrir une chambre ne la vide pas : elle garde sa charge tant que le multi ne l'a pas prise.
 - **[Décidé]** Sa beam hatch est reliée par câble à un connecteur du multi (voir 5.1).
@@ -255,7 +255,7 @@ Les faisceaux entrent par l'arrière. L'inspiration est Pike et al., « A photon
 - **[Proposé]** Coque en Radiant Naquadah Alloy Casing, où se placent librement les autres hatches.
 - **[Décidé]** Quatre blocs propres au multi, avec leurs textures : Radiant Hohlraum Lining (doublure d'or), Radiant Focusing
   Coil (anneaux), Radiant Support Frame (socle) et Radiant Viewport Glass (bande sur le dessus, pour voir l'intérieur).
-- **[Décidé]** Ils se fabriquent en UV. **[Proposé]** À l'assembleur, par 4, avec la même soudure que la coque.
+- **[Décidé]** Ils se fabriquent en UHV. **[Codé]** À l'assembleur, pour un coût à la hauteur du tier (voir 6.7).
 - **[Proposé]** Pas de maintenance.
 - **[Proposé]** Animation à faire : le cœur prend la couleur du faisceau aléatoire pendant la pause, et chaque charge entre
   avec sa couleur à la livraison.
@@ -284,6 +284,41 @@ L'ordre et l'emplacement ne comptent pas : seul compte l'ensemble des charges re
 
 Exemple : A = 1 charge de 6, B = 2 charges de 5. Comme une chambre ne contient qu'une charge et que tout est pris en une
 fois, il faut **une chambre par charge** : ici une chambre « 6 » et deux chambres « 5 », sur trois connecteurs.
+
+#### Recettes réelles
+
+**[Décidé]** Les premières vraies recettes sont les composants des circuits optiques, d'après les recettes du pack
+(NewHorizonsCoreMod). **[Codé]** Toutes durent 20 s. Les ingrédients sont ceux du pack, le rendement est meilleur : environ
++25 % en UHV, +50 % en UEV, +75 % en UIV et +100 % en UMV.
+
+**[Décidé]** La difficulté des faisceaux monte avec le tier :
+
+- **UHV** : 2 charges, sans aléatoire.
+- **UEV** : 3 à 6 charges, sans aléatoire, avec des valeurs à composer.
+- **UIV** : premier faisceau aléatoire.
+- **UMV** : valeurs à composer et faisceau aléatoire ensemble.
+
+| Sortie | Tier | Entrée principale | Quantité | Faisceaux |
+|---|---|---|---|---|
+| Raw Exposed Optical Chip | UEV | 8 wafers | 144 | 16 × 2, 10 × 1 |
+| Optical CPU Containment Housing | UEV | 8 circuit boards | 12 | 20 × 2, 16 × 2 |
+| Optical CPU Containment Housing | UIV | 16 circuit boards | 28 | 28 × 3, aléatoire 3, 7 ou 10 |
+| Optical CPU Containment Housing | UMV | 16 circuit boards | 32 | 45 × 4, aléatoire 5, 9 ou 14 |
+| Optically Perfected CPU | UHV | 4 puces, 4 boîtiers | 5 | 7 × 2 |
+| Optically Perfected CPU | UEV | 8 puces, 8 boîtiers | 12 | 23 × 3, 14 × 2 |
+| Optically Perfected CPU | UIV | 16 puces, 16 boîtiers | 28 | 32 × 4, aléatoire 3, 6 ou 10 |
+| Optically Perfected CPU | UMV | 16 puces, 16 boîtiers | 32 | 39 × 4, aléatoire 3, 9 ou 14 |
+| Optically Compatible Memory | UHV | 4 mémoires | 10 | 7 × 1, 3 × 1 |
+| Optically Compatible Memory | UEV | 8 mémoires | 24 | 26 × 3, 17 × 3 |
+| Optically Compatible Memory | UIV | 16 mémoires | 56 | 38 × 4, aléatoire 3, 7 ou 13 |
+| Optically Compatible Memory | UMV | 16 mémoires | 64 | 35 × 4, aléatoire 5, 7 ou 13 |
+
+- **[Décidé]** Les puces n'ont qu'une recette, en UEV. Un multi plus avancé peut la lancer plus vite.
+- **[Décidé]** Pas de circuit programmable : les matériaux des boîtiers montent à chaque tier et distinguent les recettes.
+  UEV : Vibrant Alloy, Bedrockium. UIV : Infinity, Cosmic Neutronium. UMV : Cosmic Neutronium, Infinity,
+  Transcendent Metal.
+- **[Décidé]** Pas de recette UXV : la forge UXV sert à lancer les autres plus vite.
+- **[Codé]** La mémoire ne demande plus de Solar Light Splitter : les faisceaux font ce travail.
 
 ### 6.3 Recettes de haut niveau : faisceau aléatoire
 
@@ -330,10 +365,29 @@ Hatch de validation **[Proposé]** :
 
 Durée et parallèles :
 
-- **[Décidé]** Une recette n'est jamais accélérée sous **5 secondes**, le temps de remplissage d'une chambre. Une recette plus
-  courte garde sa durée.
+- **[Décidé]** Une recette n'est jamais accélérée sous **5 secondes**, avant le bonus du tier (voir 6.7).
+  Une recette plus courte n'est pas overclockée.
 - **[Décidé]** L'énergie sert dans cet ordre : jusqu'à **256 parallèles**, puis l'overclock (chaque ×4 d'énergie divise la
   durée par 2) jusqu'à la durée minimale, puis encore plus de parallèles. Les ingrédients restent une limite.
+- **[Décidé]** Après la durée minimale, 4 fois plus d'énergie donne **2 fois plus de parallèles**, le rendement d'un overclock.
+  Chaque parallèle coûte donc plus cher au-delà de 256. Le coût suit les parallèles réellement lancés.
+- **[Décidé]** Cible : un multi UXV à 16M A vaut 24 × 32 modules Space Assembler mk3, puis la production baisse à chaque tier.
+  Un module mk3 fait au mieux 410 CPU par seconde. **[Codé]** Mesuré en jeu, sans compter l'attente des faisceaux :
+
+| Tier | Énergie | Parallèles | Durée | CPU par seconde | Modules mk3 |
+|---|---|---|---|---|---|
+| UHV | 65 536 A | 1 057 | 5 s | 1 057 | 2,6 |
+| UEV | 262 144 A | 2 115 | 4,25 s | 5 971 | 15 |
+| UIV | 1 048 576 A | 4 230 | 3,5 s | 33 840 | 83 |
+| UMV | 4 194 304 A | 8 460 | 2,75 s | 98 443 | 240 |
+| UXV (recette UMV) | 16 777 216 A | 16 921 | 1,75 s | 309 412 | 755 |
+
+- **[Décidé]** Toutes les hatches d'énergie doivent être du tier de la forge, ni plus bas ni plus haut. Sinon la structure ne
+  se forme pas et l'erreur donne le tier attendu.
+- **[Décidé]** Même règle pour la chambre, d'après ses Radiant Cavity Shells. **[Codé]** Elle consomme 1 A de son tier.
+- **[Codé]** Une recette plus basse que le tier de la forge a autant de parallèles et coûte autant d'énergie qu'une recette du
+  tier de la forge. Sinon les recettes basses seraient les plus rentables.
+
 - **[Décidé]** Le calcul de l'overclock, des EU et de la durée utilise le code commun de GT. Seules les limites sont propres à
   ce multi.
 - **[Proposé]** Le temps de pause ne compte pas dans la durée.
@@ -377,22 +431,31 @@ Pour une demande de 1 charge de 6 et 2 charges de 5 :
 **[Décidé]** La chambre et le multi ont des tiers. Le joueur améliore son installation en remplaçant des blocs, sans changer
 la forme des machines. **[Décidé]** Plus le tier d'une recette est haut, plus elle demande de charges.
 
-Valeurs **[Proposé]** :
+Valeurs **[Codé]**, à ajuster en jeu. **[Décidé]** Une chambre se remplit en 6 s au premier tier et en 1 s au
+dernier. **[Décidé]** Le premier tier est **UHV** et le dernier **UXV**. Il n'y a pas de tier UV, faute de recettes, mais
+l'émetteur UV reste :
 
-| Tier | Charges par recette, au plus | Remplissage d'une chambre | Durée minimale d'une recette |
-|---|---|---|---|
-| UV | 3 | 5 s | 5 s |
-| UHV | 4 | 4 s | 4 s |
-| UEV | 5 | 3 s | 3 s |
-| UIV | 6 | 2 s | 2 s |
+| Tier | Charges par recette, au plus | Remplissage d'une chambre | Durée d'une recette | Durée minimale |
+|---|---|---|---|---|
+| UHV | 2 | 6 s | 100 % | 5 s |
+| UEV | 6 | 4 s | 85 % | 4,25 s |
+| UIV | 6 | 3 s | 70 % | 3,5 s |
+| UMV | 6 | 2 s | 55 % | 2,75 s |
+| UXV | 6 | 1 s | 35 % | 1,75 s |
 
-- **[Proposé]** Le tier de la chambre vient de ses Radiant Cavity Shells, celui du multi de ses Radiant Focusing Coils. Il y a
+- **[Codé]** Le tier de la chambre vient de ses Radiant Cavity Shells, celui du multi de ses Radiant Focusing Coils. Il y a
   une version de ces deux blocs par tier.
-- **[Proposé]** Les blocs qui donnent le tier doivent être tous du même tier dans une machine. Les bobines de la chambre
-  peuvent être de n'importe quel tier.
-- **[Proposé]** Le multi refuse une recette d'un tier supérieur au sien.
+- **[Codé]** Le tier du multi raccourcit toutes les recettes, à EU/t égal. Abaisser seulement la durée minimale n'aurait pas
+  suffi : l'overclock divise par 2, donc une recette de 20 s passerait toujours de 5 s à 2,5 s sans s'arrêter à 4 ou 3 s.
+- **[Codé]** Les blocs qui donnent le tier doivent être tous du même tier dans une machine. Les bobines de la chambre
+  peuvent être de n'importe quel tier, même mélangées.
+- **[Codé]** Le multi refuse une recette d'un tier supérieur au sien. Le tier d'une recette est celui de son voltage.
+  **[Décidé]** NEI et l'infobulle du contrôleur disent quel tier de bobine il faut.
+- **[Codé]** À tier égal, la chambre se remplit plus vite que la recette la plus courte, sauf en UHV (6 s contre 5 s).
 - **[Proposé]** Un tier supérieur réutilise les valeurs des tiers précédents et en ajoute une ou deux. Les anciens émetteurs
   et chambres servent donc encore : le joueur en ajoute, il ne les remplace pas.
+- **[Décidé]** Les blocs coûtent cher, à la hauteur de leur tier. **[Codé]** Une bobine demande un demi field generator, une
+  cavity shell un demi sensor, et chaque tier se fabrique à partir des blocs du tier précédent, qui ne sont donc pas perdus.
 
 ## 7. Contraintes techniques
 
@@ -471,7 +534,7 @@ Toutes les étapes : fonctionnement sur serveur dédié, état conservé après 
 ## 9. Questions ouvertes
 
 1. **Réglages** : portée des faisceaux, durée de remplissage des chambres, et leur consommation à revoir plus tard.
-2. **Progression** : UV au minimum, vu les émetteurs, mais pour fabriquer quoi ? À voir plus tard.
+2. **Progression** : les recettes vont de l'UHV à l'UMV. Faut-il des émetteurs UMV et UXV ? Aucun pour l'instant.
 3. **Performances** : mesurer l'effet d'un gros réseau de faisceaux sur les TPS avant d'optimiser.
 
 ### Limites assumées

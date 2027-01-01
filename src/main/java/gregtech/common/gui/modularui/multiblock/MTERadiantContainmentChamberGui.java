@@ -15,6 +15,7 @@ import com.cleanroommc.modularui.widgets.ListWidget;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.tileentities.machines.radiant.MTERadiantContainmentChamber;
 import gregtech.common.tileentities.machines.radiant.RadiantConduitPath;
+import gregtech.common.tileentities.machines.radiant.RadiantTier;
 
 public class MTERadiantContainmentChamberGui extends MTEMultiBlockBaseGui<MTERadiantContainmentChamber> {
 
@@ -35,7 +36,11 @@ public class MTERadiantContainmentChamberGui extends MTEMultiBlockBaseGui<MTERad
         syncManager.syncValue("radiantLink", link);
         syncManager.syncValue("radiantOpen", open);
 
+        final IntSyncValue tier = new IntSyncValue(multiblock::getTierOrdinal);
+        syncManager.syncValue("radiantTier", tier);
+
         final ListWidget<IWidget, ?> list = super.createTerminalTextWidget(syncManager, parent);
+        list.child(line(() -> RadiantTier.getText(tier.getIntValue())));
         list.child(line(() -> getChargeText(charge.getIntValue(), fill.getIntValue())));
         list.child(
             line(() -> StatCollector.translateToLocal(switch (RadiantConduitPath.Status.values()[link.getIntValue()]) {
